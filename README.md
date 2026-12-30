@@ -1,5 +1,6 @@
 # Trofeo SimHub
 
+[![Website](https://img.shields.io/badge/Website-Trofeo%20SimHub-3e8bff.svg)](https://thibault60000.github.io/trofeo-simhub/)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Languages: EN / FR / DE / ES / IT](https://img.shields.io/badge/Languages-EN%20%7C%20FR%20%7C%20DE%20%7C%20ES%20%7C%20IT-1f6feb.svg)](#multi-language--settings-ui)
 [![Release](https://img.shields.io/github/v/release/thibault60000/trofeo-simhub?color=2ea44f)](https://github.com/thibault60000/trofeo-simhub/releases/latest)
