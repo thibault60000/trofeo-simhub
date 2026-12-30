@@ -1,0 +1,55 @@
+{
+    "8af1c0c6bf6d8fa1": {
+        "BaseMotorTelemetryFFB": {
+            "absVibrationAmp": 50,
+            "absVibrationFreq": 15,
+            "absVibrationSwitch": false,
+            "engineVibrationAmp": 50,
+            "engineVibrationFreq": 100,
+            "engineVibrationSwitch": false,
+            "gearShiftVibrationAmp": 0,
+            "gearShiftVibrationFreq": 50,
+            "gearShiftVibrationSwitch": false
+        }
+    },
+    "R9 Black # MOT-1-V01": {
+        "BaseRoadFeelSensitivity": [
+            100,
+            100,
+            100,
+            100,
+            90,
+            70,
+            60,
+            50,
+            50,
+            40
+        ],
+        "FFBCenterDeadzoneCompensation": {
+            "0": [
+                0,
+                0
+            ],
+            "1": [
+                9,
+                14
+            ],
+            "2": [
+                29,
+                39
+            ],
+            "3": [
+                50,
+                60
+            ],
+            "4": [
+                73,
+                79
+            ],
+            "5": [
+                100,
+                100
+            ]
+        }
+    }
+}

@@ -1,0 +1,99 @@
+{
+    "metadata":  {
+                     "app_version":  "1.4.2.7",
+                     "exported_at":  "2026-12-27T16:52:06",
+                     "exported_by":  "MOZA Pit House",
+                     "format_version":  "1.0",
+                     "preset_version":  5
+                 },
+    "preset":  {
+                   "carModels":  [
+
+                                 ],
+                   "deviceParams":  {
+                                        "absVibrationAmp":  50,
+                                        "absVibrationFreq":  15,
+                                        "absVibrationSwitch":  false,
+                                        "constForceExtraMode":  0,
+                                        "engineVibrationAmp":  50,
+                                        "engineVibrationFreq":  100,
+                                        "engineVibrationSwitch":  false,
+                                        "equalizerAmp100":  40,
+                                        "equalizerGain1":  100,
+                                        "equalizerGain2":  100,
+                                        "equalizerGain3":  100,
+                                        "equalizerGain4":  70,
+                                        "equalizerGain5":  50,
+                                        "equalizerGain6":  40,
+                                        "forceFeedbackMaping":  "\u0000\u0000\u0014\u0014((\u003c\u003cPP\u0000d",
+                                        "gameForceFeedbackFilter":  50,
+                                        "gameForceFeedbackReversal":  false,
+                                        "gameForceFeedbackStrength":  85,
+                                        "gearJoltLevel":  1,
+                                        "gearShiftVibrationAmp":  100,
+                                        "gearShiftVibrationFreq":  50,
+                                        "gearShiftVibrationSwitch":  false,
+                                        "initialSpeedDependentDamping":  75,
+                                        "maximumGameSteeringAngle":  450,
+                                        "maximumSteeringAngle":  450,
+                                        "maximumSteeringSpeed":  100,
+                                        "maximumTorque":  100,
+                                        "mechanicalDamper":  45,
+                                        "mechanicalFriction":  30,
+                                        "mechanicalSpringStrength":  0,
+                                        "naturalInertiaV2":  150,
+                                        "roadEqLevel":  1,
+                                        "roadEqualizerVersion":  3,
+                                        "roadGainV3_1":  100,
+                                        "roadGainV3_2":  100,
+                                        "roadGainV3_3":  100,
+                                        "roadGainV3_4":  100,
+                                        "roadGainV3_5":  90,
+                                        "roadGainV3_6":  70,
+                                        "roadGainV3_7":  60,
+                                        "roadGainV3_8":  50,
+                                        "roadGainV3_9":  50,
+                                        "safeDrivingEnabled":  true,
+                                        "safeDrivingMode":  2,
+                                        "setGameDampingValue":  100,
+                                        "setGameFrictionValue":  100,
+                                        "setGameInertiaValue":  100,
+                                        "setGameSpringValue":  100,
+                                        "softLimitGameForceStrength":  20,
+                                        "softLimitStrength":  78,
+                                        "speedDependentDamping":  50,
+                                        "version":  2
+                                    },
+                   "deviceType":  "Motor",
+                   "devices":  [
+                                   "R9"
+                               ],
+                   "gameId":  -1,
+                   "games":  {
+                                 "2":  {
+                                           "cars":  [
+
+                                                    ]
+                                       }
+                             },
+                   "id":  "8e5c4368-e6e1-4b93-810d-4fcc366e75d1",
+                   "isOfficial":  false,
+                   "lastModified":  "2026-12-27T17:00:00",
+                   "name":  "R9 ACC GT3 (Wheel Stand)",
+                   "notes":  {
+                                 "0":  {
+                                           "0":  {
+                                                     "imageNotePath":  [
+
+                                                                       ],
+                                                     "textNote":  ""
+                                                 }
+                                       }
+                             },
+                   "tags":  [
+                                "R9",
+                                "Assetto Corsa Competizione"
+                            ],
+                   "version":  5
+               }
+}

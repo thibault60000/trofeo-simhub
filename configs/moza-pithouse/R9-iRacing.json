@@ -1,0 +1,100 @@
+{
+    "metadata":  {
+                     "app_version":  "1.4.2.7",
+                     "exported_at":  "2026-12-30T15:37:16",
+                     "exported_by":  "MOZA Pit House",
+                     "format_version":  "1.0",
+                     "preset_version":  5
+                 },
+    "preset":  {
+                   "carModels":  [
+
+                                 ],
+                   "deviceParams":  {
+                                        "absVibrationAmp":  50,
+                                        "absVibrationFreq":  15,
+                                        "absVibrationSwitch":  false,
+                                        "constForceExtraMode":  0,
+                                        "engineVibrationAmp":  50,
+                                        "engineVibrationFreq":  100,
+                                        "engineVibrationSwitch":  false,
+                                        "equalizerAmp100":  100,
+                                        "equalizerGain1":  100,
+                                        "equalizerGain2":  100,
+                                        "equalizerGain3":  100,
+                                        "equalizerGain4":  100,
+                                        "equalizerGain5":  100,
+                                        "equalizerGain6":  100,
+                                        "forceFeedbackMaping":  "\u0000\u0000\u0014\u0014((\u003c\u003cPP\u0000d",
+                                        "gameForceFeedbackFilter":  50,
+                                        "gameForceFeedbackReversal":  false,
+                                        "gameForceFeedbackStrength":  100,
+                                        "gearJoltLevel":  0,
+                                        "gearShiftVibrationAmp":  0,
+                                        "gearShiftVibrationFreq":  50,
+                                        "gearShiftVibrationSwitch":  false,
+                                        "initialSpeedDependentDamping":  100,
+                                        "maximumGameSteeringAngle":  450,
+                                        "maximumSteeringAngle":  450,
+                                        "maximumSteeringSpeed":  50,
+                                        "maximumTorque":  70,
+                                        "mechanicalDamper":  35,
+                                        "mechanicalFriction":  20,
+                                        "mechanicalSpringStrength":  0,
+                                        "naturalInertiaV2":  200,
+                                        "roadEqLevel":  1,
+                                        "roadEqualizerVersion":  3,
+                                        "roadGainV3_1":  100,
+                                        "roadGainV3_2":  100,
+                                        "roadGainV3_3":  100,
+                                        "roadGainV3_4":  100,
+                                        "roadGainV3_5":  100,
+                                        "roadGainV3_6":  100,
+                                        "roadGainV3_7":  100,
+                                        "roadGainV3_8":  100,
+                                        "roadGainV3_9":  100,
+                                        "safeDrivingEnabled":  true,
+                                        "safeDrivingMode":  2,
+                                        "setGameDampingValue":  0,
+                                        "setGameFrictionValue":  0,
+                                        "setGameInertiaValue":  0,
+                                        "setGameSpringValue":  0,
+                                        "softLimitGameForceStrength":  0,
+                                        "softLimitStiffness":  100,
+                                        "softLimitStrength":  78,
+                                        "speedDependentDamping":  60,
+                                        "version":  2
+                                    },
+                   "deviceType":  "Motor",
+                   "devices":  [
+                                   "R9"
+                               ],
+                   "gameId":  -1,
+                   "games":  {
+                                 "17":  {
+                                            "cars":  [
+
+                                                     ]
+                                        }
+                             },
+                   "id":  "f9465a59-ae2e-4f05-b5af-9de1dd3f300d",
+                   "isOfficial":  false,
+                   "lastModified":  "2026-12-30T15:37:16",
+                   "name":  "R9 iRacing",
+                   "notes":  {
+                                 "0":  {
+                                           "0":  {
+                                                     "imageNotePath":  [
+
+                                                                       ],
+                                                     "textNote":  ""
+                                                 }
+                                       }
+                             },
+                   "tags":  [
+                                "R9",
+                                "iRacing"
+                            ],
+                   "version":  5
+               }
+}

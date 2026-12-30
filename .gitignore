@@ -1,0 +1,12 @@
+# Build & IDE outputs
+bin/
+obj/
+dist/
+Installer-*.exe
+.vs/
+.vscode/
+*.user
+*.suo
+*.tmp
+*.bak*
+*.illisible
