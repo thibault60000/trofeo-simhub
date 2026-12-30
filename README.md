@@ -1,167 +1,167 @@
 # Trofeo SimHub
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-[![Languages: FR / EN / DE / ES / IT](https://img.shields.io/badge/Languages-FR%20%7C%20EN%20%7C%20DE%20%7C%20ES%20%7C%20IT-1f6feb.svg)](#-multi-langue--interface)
+[![Languages: EN / FR / DE / ES / IT](https://img.shields.io/badge/Languages-EN%20%7C%20FR%20%7C%20DE%20%7C%20ES%20%7C%20IT-1f6feb.svg)](#multi-language--settings-ui)
+[![Release](https://img.shields.io/github/v/release/thibault60000/trofeo-simhub?color=2ea44f)](https://github.com/thibault60000/trofeo-simhub/releases/latest)
 
-Tableau de bord SimRacing temps réel pour écrans USB **Thermalright Trofeo Vision** (`1920 × 440` / `1920 × 462` / `1280 × 480`, VID/PID `0416:5408` et `0416:5409`) piloté directement en **WinUSB** depuis **SimHub** — sans pilote additionnel ni écran virtuel Windows.
+Real-time SimRacing cockpit dashboard for **Thermalright Trofeo Vision** USB screens (`1920 × 440` / `1920 × 462` / `1280 × 480`, VID/PID `0416:5408` and `0416:5409`) driven directly over **WinUSB** from **SimHub** — no extra driver and no virtual Windows monitor required.
 
-> *Real-time SimRacing cockpit dashboard for Thermalright Trofeo Vision USB screens via SimHub — built-in auto-detected multi-language UI & HUD (FR / EN / DE / ES / IT).*
-
-![Tableau de bord iRacing et carte 2 prochains virages](apercus/dashboard-iracing.png)
+![iRacing Dashboard & Heading-Up 2-Corner Track Map](apercus/dashboard-iracing.png)
 
 ---
 
-## Fonctionnalités
+## Features
 
-- **Multi-langue intégré avec détection automatique & drapeaux** : détecte automatiquement la langue de Windows au premier lancement (**Français**, **English**, **Deutsch**, **Español**, **Italiano**) et traduit en direct l'interface, le menu tray et tout le HUD de l'écran USB.
-- **9 profils de simulations préconfigurés** :
-  - **iRacing** (Spotter & Radar dédié, incidents & slow-down, carte orientée de face)
+- **Built-in multi-language UI & HUD with auto-detection & flags**: automatically detects your Windows display language on first launch (**English**, **Français**, **Deutsch**, **Español**, **Italiano**) and switches the Settings window, tray menu, and live USB HUD instantly with zero restart.
+- **9 pre-configured racing sim profiles**:
+  - **iRacing** (dedicated ±20 m Spotter & Radar, incidents & slow-down alerts, heading-up corner map)
   - **Assetto Corsa Competizione**, **Assetto Corsa**, **Assetto Corsa EVO**
-  - **Le Mans Ultimate**, **F1 (22 / 23 / 24 / 25)**, **Rallye (AC Rally / WRC / Dirt)**, **BeamNG.drive** et **Autres jeux**
-- **Carte dynamique « 2 prochains virages » orientée de face** :
-  - Lit automatiquement les fichiers `.shtl` de SimHub ou enregistre le circuit au 1er tour avec mise en cache locale.
-  - Apprend automatiquement le **rapport de boîte optimal par virage** (par jeu, circuit et voiture) et déclenche une **alerte de freinage `FREINE` / `BRAKE`**.
-- **Spotter, Radar 2D & Vue 3D Direct3D 11** (distance de déclenchement réglable de `8` à `50 m`, `20 m` par défaut) :
-  - **iRacing** : vue **Spotter & Radar** 100 % fidèle à la télémétrie réelle d'iRacing (distance longitudinale exacte, chevrons gauche / droite / 2 voitures / 3 de front, halos périphériques rouges + mini-carte conservée).
-  - **ACC / AC / EVO / LMU / F1** : choix entre **Radar 2D** (position `(X, Y)` réelle au mètre près) et **Vue 3D** Direct3D 11 avec reflets, bloom et arcs de proximité.
-- **3 pages pilotables depuis le volant** : assigne n'importe quel bouton de volant/boîte à boutons (`winmm.dll`, jusqu'à 32 boutons, ex. MOZA KS) pour basculer en piste entre **Tableau de bord**, **Carte & Spotter** et **Stratégie**.
-- **Vues dynamiques** : départ sur la grille (régime optimal + 3 pédales), stands (limiteur + calculateur de ravitaillement), drapeaux jaune/bleu/orange en halo périphérique, flash ABS/TC autour des pédales, incidents & slow-down, tour bouclé / meilleur tour / arrivée, place gagnée/perdue, réglage changé au volant, carburant bas, départ arrêté (`0-100`, `0-200`, `400 m`) et chocs.
-- **Bascule automatique dans SimHub** : détecte l'ouverture d'un jeu et sélectionne automatiquement le profil correspondant (`SimHubWPF.exe -switchgame`).
-- **Gestion automatique de TRCC & mode nuit** : ferme TRCC proprement au besoin (et le relance ensuite), plafonne la luminosité à 45 % entre 21h et 7h si activé.
+  - **Le Mans Ultimate**, **F1 (22 / 23 / 24 / 25)**, **Rally (AC Rally / WRC / Dirt)**, **BeamNG.drive**, and **Other games**
+- **Heading-up "Next 2 Corners" track map**:
+  - Automatically loads SimHub `.shtl` track maps or records the circuit on Lap 1 and caches it locally.
+  - Auto-learns **optimal corner gears** per `(sim, track, car)` and triggers a pulsing **`BRAKE`** alert when approaching a corner too fast.
+- **Spotter, 2D Radar & Direct3D 11 3D Chase View** (configurable trigger distance from `8` to `50 m`, default `20 m`):
+  - **iRacing**: honest **Spotter & Longitudinal Radar** matching real iRacing telemetry (exact ahead/behind distance, pulsing left / right / 2-car / 3-wide chevrons, peripheral red edge glow, plus compact 2-corner mini-map).
+  - **ACC / AC / EVO / LMU / F1**: choose between top-down **2D Radar** (true `(X, Y)` rival positions to the metre) or **Direct3D 11 3D View** with wet asphalt reflections, bloom, and proximity arcs.
+- **3 cockpit pages from your steering wheel**: bind any wheel or button-box button (`winmm.dll`, up to 32 buttons, e.g. MOZA KS) to cycle on track between **Dashboard**, **Map & Spotter**, and **Strategy**.
+- **Dynamic on-track overlays**: standing grid launch (optimal RPM band + Clutch / Brake / Throttle), pit lane (limiter + refuel calculator + timer + tyres & brakes), yellow/blue/orange peripheral flag glow, ABS/TC tactile flashes around pedal bars (horizontal & round dial), incidents & slow-down, lap / personal best / checkered flag, position gained/lost, in-car setting changes, low fuel, standing-start sprint (`0–100`, `0–200`, `400 m`), and impact alerts.
+- **Automatic SimHub game switching**: detects launching sim processes and switches SimHub's active profile automatically (`SimHubWPF.exe -switchgame`).
+- **Automatic TRCC hand-off & auto night mode**: cleanly closes Thermalright TRCC when needed (and restarts it afterwards), and optionally caps brightness at 45% between 21:00 and 07:00.
 
 ---
 
-## Multi-langue & Interface
+## Multi-Language & Settings UI
 
-L'interface sombre de réglages permet de changer la langue à la volée (sélecteur avec drapeaux dans **Général** et en bas de la barre latérale), personnaliser chaque colonne, tester chaque vue sur l'aperçu et sur l'écran USB en 1 clic, et copier une disposition vers tous les jeux circuit.
+The dark Settings window lets you switch languages live via the vector-flag picker (in **General** and pinned at the bottom of the sidebar), customize all 4 columns, test any view on both the live preview and your physical Trofeo USB screen in one click, and copy a layout across all circuit sims.
 
-| Général & sélecteur de langue (FR) | Vues dynamiques (English UI) |
+| General & Flag Language Picker (English) | Dynamic Views & Live Preview (English) |
 |---|---|
-| ![Réglages Général FR](apercus/settings-general-fr.png) | ![Dynamic views EN](apercus/settings-views-en.png) |
+| ![Settings General EN](apercus/settings-general-en.png) | ![Settings Dynamic Views EN](apercus/settings-views-en.png) |
 
-![Profil iRacing et aperçu temps réel](apercus/settings-iracing-fr.png)
-
----
-
-## Galerie des écrans
-
-### Variantes par simulation
-
-**iRacing (FR & EN) — Voitures proches, carte 2 virages, rapport en grand, points RPM**
-![Dashboard iRacing FR](apercus/dashboard-iracing.png)
-![Dashboard iRacing EN](apercus/dashboard-iracing-en.png)
-
-**Assetto Corsa Competizione — Pneus (°C / psi / usure), barre RPM centrée**
-![Dashboard ACC](apercus/dashboard-acc.png)
-
-**Assetto Corsa EVO — Compte-tours rond, barres pédales verticales**
-![Dashboard AC EVO](apercus/dashboard-evo.png)
-
-**Le Mans Ultimate — Énergie virtuelle, batterie hybride, vitesse en grand**
-![Dashboard LMU](apercus/dashboard-lmu.png)
-
-**BeamNG.drive — Moteur, trajet, force G, voyants**
-![Dashboard BeamNG](apercus/dashboard-beamng.png)
+| Per-Game Profile Editor (iRacing) | Multi-Language Live Switch (Français) |
+|---|---|
+| ![Settings iRacing EN](apercus/settings-iracing-en.png) | ![Settings General FR](apercus/settings-general-fr.png) |
 
 ---
 
-### Proximité : Spotter, Radar 2D & Vue 3D
+## Screen Gallery
 
-**iRacing — Spotter & Radar ±20 m + mini-carte**
-![Spotter iRacing](apercus/spotter-iracing.png)
+### Per-Sim Dashboard Variants
 
-**ACC / AC / EVO / LMU / F1 — Radar 2D top-down `(X, Y)`**
-![Radar 2D ACC](apercus/radar-acc.png)
+**iRacing — Relative standings, 2-corner map with learned gears, large gear & dot RPM bar**
+![iRacing Dashboard](apercus/dashboard-iracing.png)
 
-**ACC / AC / EVO / LMU — Vue 3D Direct3D 11 (reflets, arcs de proximité, mini-carte)**
-![Vue 3D Direct3D 11](apercus/chase-3d-acc.png)
+**Assetto Corsa Competizione — Tyres (°C / psi / wear) & center-inward RPM bar**
+![ACC Dashboard](apercus/dashboard-acc.png)
 
----
+**Assetto Corsa EVO — Round tachometer & vertical brake/throttle bars**
+![AC EVO Dashboard](apercus/dashboard-evo.png)
 
-### Vues dynamiques & alertes en piste
+**Le Mans Ultimate — Virtual Energy, hybrid battery & large speed readout**
+![LMU Dashboard](apercus/dashboard-lmu.png)
 
-**Départ sur la grille (régime optimal + Embrayage / Frein / Accélérateur)**
-![Vue départ grille](apercus/view-launch.png)
-
-**Stands (limiteur, calculateur de ravitaillement, durée, pneus & freins)**
-![Vue stands](apercus/view-pits.png)
-
-**Flash ABS / TC autour des pédales (compatible mode compteur rond)**
-![Flash ABS TC](apercus/view-aides.png)
-
-**Incidents & Slow-Down (iRacing / LMU)**
-![Alerte incident](apercus/view-incident.png)
-
-**Drapeaux jaune / bleu en halo périphérique**
-![Drapeaux halo](apercus/view-flags.png)
-
-**Hors course — Départ arrêté (`0-100`, `0-200`, `400 m`)**
-![Départ arrêté BeamNG](apercus/view-sprint.png)
+**BeamNG.drive — Engine temps, trip odometer, G-Force & dashboard indicators**
+![BeamNG Dashboard](apercus/dashboard-beamng.png)
 
 ---
 
-## Prérequis & Installation
+### Proximity: Spotter, 2D Radar & 3D View
 
-- **Windows 10 / 11 (x64)** (.NET Framework 4.8 inclus dans Windows)
-- **SimHub** lancé avec son API HTTP par défaut (`http://127.0.0.1:8888`)
-- Écran USB **Thermalright Trofeo Vision** (`VID_0416`, `PID_5408` ou `5409`)
+**iRacing — Dedicated ±20 m Spotter & Radar + mini-map**
+![iRacing Spotter & Radar](apercus/spotter-iracing.png)
 
-1. Télécharge ou compile `Installer-Trofeo-SimHub-<version>.exe`.
-2. Lance l'installateur (installation utilisateur, **aucun droit administrateur requis**).
-3. Lance **SimHub**, puis **Trofeo SimHub** depuis le menu Démarrer.
-   - Fermer la fenêtre de réglages laisse l'application active dans la zone de notification (double-clic pour rouvrir, clic droit pour quitter).
-   - Réglages utilisateur enregistrés dans `%APPDATA%\TrofeoSimHub\reglages.json`.
+**ACC / AC / EVO / LMU / F1 — True `(X, Y)` Top-Down 2D Radar**
+![ACC 2D Radar](apercus/radar-acc.png)
 
-> Un seul programme à la fois peut piloter l'écran USB : ferme tout autre logiciel de gestion d'écran (ex. TRCC) pendant tes sessions.
+**ACC / AC / EVO / LMU — Direct3D 11 3D Chase View (wet reflections, proximity arcs & mini-map)**
+![Direct3D 11 3D View](apercus/chase-3d-acc.png)
 
 ---
 
-## Compiler depuis les sources
+### Dynamic Overlays & On-Track Alerts
 
-Prérequis : **.NET SDK** (C# 13, ciblage `net48`) et **NSIS** (`makensis.exe` dans le `PATH`, pour générer l'installateur).
+**Grid Launch (optimal RPM zone + Clutch / Brake / Throttle bars)**
+![Grid Launch View](apercus/view-launch.png)
+
+**Pit Lane (limiter, refuel calculator, pit timer, tyres & brakes)**
+![Pit Lane View](apercus/view-pits.png)
+
+**ABS / TC Tactile Flash (also supports round tachometer mode)**
+![ABS TC Flash](apercus/view-aides.png)
+
+**Incidents & Slow-Down Alert (iRacing / LMU)**
+![Incident Alert](apercus/view-incident.png)
+
+**Yellow / Blue Peripheral Flag Glow**
+![Flag Edge Glow](apercus/view-flags.png)
+
+**Free-Roam — Standing Start Sprint (`0–100`, `0–200`, `400 m`)**
+![Standing Start Sprint](apercus/view-sprint.png)
+
+---
+
+## Requirements & Installation
+
+- **Windows 10 / 11 (x64)** (.NET Framework 4.8 is built into Windows)
+- **SimHub** running with its default HTTP API enabled (`http://127.0.0.1:8888`)
+- **Thermalright Trofeo Vision** USB screen (`VID_0416`, `PID_5408` or `5409`)
+
+1. Download **`Installer-Trofeo-SimHub-3.3.0.exe`** from the [Latest Release](https://github.com/thibault60000/trofeo-simhub/releases/latest) (or build from source).
+2. Run the installer (per-user install, **no administrator rights required**).
+3. Launch **SimHub**, then open **Trofeo SimHub** from the Start Menu.
+   - Closing the Settings window keeps the app running in the system tray (double-click to reopen, right-click to quit).
+   - User settings are saved in `%APPDATA%\TrofeoSimHub\reglages.json`.
+
+> Only one application can control the USB screen at a time: close any other screen utility (such as TRCC) while racing.
+
+---
+
+## Building from Source
+
+Prerequisites: **.NET SDK** (C# 13 targeting `net48`) and **NSIS** (`makensis.exe` on `PATH`, for building the Windows installer).
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\construire.ps1
 ```
 
-### Tests hors-ligne (sans écran USB)
+### Offline Rendering & Testing (No USB Screen Needed)
 
 ```powershell
-# Rendu statique d'un profil (iracing, acc, ac, evo, lmu, f1, rally, beamng, autre) dans la langue souhaitée
-.\dist\TrofeoSimHub.exe --lang en --demo iracing --image apercu.png
+# Render a static sim profile (iracing, acc, ac, evo, lmu, f1, rally, beamng, autre) in any language (en, fr, de, es, it)
+.\dist\TrofeoSimHub.exe --lang en --demo iracing --image preview.png
 
-# Rendu d'une vue dynamique à des instants précis (duel, devant, radar, depart, stands, incident, drapeau, aides, tour, place, reglage, essence, sprint)
-.\dist\TrofeoSimHub.exe --demo iracing:duel --image spotter.png --secondes 6.5
+# Render a dynamic overlay at specific timestamps (duel, devant, radar, depart, stands, incident, drapeau, aides, tour, place, reglage, essence, sprint)
+.\dist\TrofeoSimHub.exe --lang en --demo iracing:duel --image spotter.png --secondes 6.5
 
-# Captures automatiques de la fenêtre Réglages (sur l'écran secondaire si présent)
-.\dist\TrofeoSimHub.exe --apercu fenetre
+# Capture Settings window pages automatically (opens on secondary monitor if available)
+.\dist\TrofeoSimHub.exe --lang en --apercu settings
 ```
 
 ---
 
-## Architecture du projet
+## Project Architecture
 
-| Fichier(s) | Rôle |
+| File(s) | Responsibility |
 |---|---|
-| `I18n.cs` | Détection auto de langue, traductions (`FR / EN / DE / ES / IT`) et rendu vectoriel des drapeaux |
-| `Games.cs` | Définition des 9 profils de jeux, blocs et formules SimHub |
-| `Board.cs`, `Board.Map.cs`, `Board.Spotter.cs`, `Board.Chase.cs`, `Board.Events.cs` | Moteur de rendu 2D GDI+ (30 ips) et HUD |
-| `Models.cs`, `Scene.cs`, `Scene.hlsl` | Maillage procédural SDF et rendu 3D Direct3D 11 |
-| `TrackMap.cs` | Lecture `.shtl` SimHub, détection de virages, cache et apprentissage des rapports |
-| `Telemetry.cs`, `Reader.cs` | Client HTTP asynchrone SimHub (`GetGameData`, `Getaheadbehinddata`, `GetLeaderboarddata`) |
-| `Director.cs` | Machine à états des vues dynamiques |
-| `WheelInput.cs` | Détection native `winmm.dll` des boutons volant |
-| `GameWatcher.cs` | Détection des processus jeux et bascule automatique dans SimHub |
-| `Panel.cs`, `Show.cs`, `Trcc.cs` | Protocole WinUSB Trofeo Vision, boucle d'envoi JPEG et gestion TRCC |
-| `Settings.cs`, `DarkCombo.cs`, `Config.cs`, `Program.cs` | Fenêtre de réglages sombre, persistance JSON et point d'entrée |
-| [`configs/`](configs/README.md) | Exemples de configurations SimRacing (iRacing, MOZA R9, SimHub, Trofeo) |
+| `I18n.cs` | Auto language detection, translations (`EN / FR / DE / ES / IT`), and vector flag drawing |
+| `Games.cs` | 9 sim profiles, default layouts, and SimHub JS extra-data queries |
+| `Board.cs`, `Board.Map.cs`, `Board.Spotter.cs`, `Board.Chase.cs`, `Board.Events.cs` | 30 fps GDI+ 2D HUD rendering engine |
+| `Models.cs`, `Scene.cs`, `Scene.hlsl` | Procedural SDF car mesh and Direct3D 11 3D chase renderer |
+| `TrackMap.cs` | SimHub `.shtl` parser, corner detection, local track cache, and corner gear learning |
+| `Telemetry.cs`, `Reader.cs` | Async SimHub HTTP client (`GetGameData`, `Getaheadbehinddata`, `GetLeaderboarddata`) |
+| `Director.cs` | Dynamic overlay state machine |
+| `WheelInput.cs` | Native `winmm.dll` steering-wheel button polling (up to 32 buttons) |
+| `GameWatcher.cs` | Running sim detection and automatic SimHub profile switching |
+| `Panel.cs`, `Show.cs`, `Trcc.cs` | Trofeo Vision WinUSB protocol, JPEG frame loop, and TRCC process hand-off |
+| `Settings.cs`, `DarkCombo.cs`, `Config.cs`, `Program.cs` | Dark WinForms Settings UI, JSON persistence, and entry point |
+| [`configs/`](configs/README.md) | Example SimRacing rig configs (iRacing, MOZA R9 Pit House, SimHub, Trofeo) |
 
 ---
 
-## Crédits & Licence
+## Credits & License
 
-- Protocole USB Trofeo Vision documenté grâce au projet [thermalright-trcc-linux](https://github.com/Lexonight1/thermalright-trcc-linux) (Lexonight1).
-- Télémétrie fournie par [SimHub](https://www.simhubdash.com/).
-- Distribué sous licence **GNU General Public License v3.0 (GPL-3.0-or-later)** — voir [LICENSE](LICENSE).
-  - Utilisation, étude, modification et partage libres.
-  - **Copyleft fort** : toute redistribution ou œuvre dérivée doit conserver les mentions de copyright d'origine et **publier l'intégralité de son code source sous licence GNU GPLv3** (réutilisation dans un logiciel propriétaire / fermé interdite).
+- Trofeo Vision USB protocol documented thanks to [thermalright-trcc-linux](https://github.com/Lexonight1/thermalright-trcc-linux) (Lexonight1).
+- Telemetry powered by [SimHub](https://www.simhubdash.com/).
+- Licensed under the **GNU General Public License v3.0 (GPL-3.0-or-later)** — see [LICENSE](LICENSE).
+  - Free to use, study, modify, and share.
+  - **Strong copyleft**: any redistribution or derivative work must keep the original copyright notices and **release its complete source code under GNU GPLv3** (closed-source / proprietary redistribution is not permitted).

@@ -12,18 +12,19 @@ RequestExecutionLevel user
 SetCompressor /SOLID lzma
 ManifestDPIAware true
 VIProductVersion "${VERSION}.0"
-VIAddVersionKey /LANG=1036 "ProductName" "${NAME}"
-VIAddVersionKey /LANG=1036 "FileDescription" "Installation de ${NAME}"
-VIAddVersionKey /LANG=1036 "FileVersion" "${VERSION}"
-VIAddVersionKey /LANG=1036 "LegalCopyright" "Copyright (C) 2026 thibault60000 - GNU GPLv3"
+VIAddVersionKey /LANG=1033 "ProductName" "${NAME}"
+VIAddVersionKey /LANG=1033 "FileDescription" "${NAME} Installer"
+VIAddVersionKey /LANG=1033 "FileVersion" "${VERSION}"
+VIAddVersionKey /LANG=1033 "LegalCopyright" "Copyright (C) 2026 thibault60000 - GNU GPLv3"
 !define MUI_ICON "app.ico"
 !define MUI_UNICON "app.ico"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${EXE}"
-!define MUI_FINISHPAGE_RUN_TEXT "Ouvrir ${NAME}"
+!define MUI_FINISHPAGE_RUN_TEXT "Launch ${NAME}"
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
+!insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "French"
 
 Section
