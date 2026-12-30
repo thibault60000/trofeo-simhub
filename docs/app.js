@@ -1,8 +1,16 @@
 (() => {
   const REPO = 'thibault60000/trofeo-simhub';
   const RAW = `https://raw.githubusercontent.com/${REPO}/main/apercus`;
+  const RAW_MOUNT = `https://raw.githubusercontent.com/${REPO}/main/hardware/moza-r9-mount/images`;
   const FALLBACK_VER = 'v3.3.0';
   const FALLBACK_DL = `https://github.com/${REPO}/releases/latest/download/Installer-Trofeo-SimHub-3.3.0.exe`;
+
+  const MOUNT_VIEWS = [
+    { id: 'assembled', file: 'mount-assembled.png', en: 'Assembled on R9', fr: 'Monté sur R9', descEn: 'Bolts straight onto the two native MOZA R9 M3 screen holes (90 mm pitch) with clean USB-C side clearance', descFr: 'Se visse directement dans les 2 trous M3 d’origine de la MOZA R9 (entraxe 90 mm) avec dégagement USB-C latéral' },
+    { id: 'exploded', file: 'mount-exploded.png', en: 'Exploded View', fr: 'Vue éclatée', descEn: 'Closed-triangle C-rail bracket + 2 snap-in lateral end-stops sitting cleanly above the R9 heatsink fins', descFr: 'Rail en C sur triangle fermé + 2 butées latérales clipsables au-dessus des ailettes de refroidissement' },
+    { id: 'clips', file: 'mount-clips.png', en: 'Snap Clips & USB-C', fr: 'Butées & USB-C', descEn: 'Tool-free flex-tab retention clips with integrated 16 mm USB-C cable notch — zero extra screws', descFr: 'Butées à languette souple clipsées sans vis avec encoche câble USB-C de 16 mm' },
+    { id: 'print', file: 'mount-print.png', en: 'Print Bed (0 Supports)', fr: 'Plateau (0 support)', descEn: 'All 3 parts on a single plate, printed on their side so FFB loads follow the layer plane with zero supports', descFr: 'Les 3 pièces sur un seul plateau, imprimées sur le flanc pour aligner les couches aux efforts sans aucun support' }
+  ];
 
   const SCREENS = [
     { id: 'iracing', file: 'dashboard-iracing.png', en: 'iRacing', fr: 'iRacing', descEn: 'Relative standings, heading-up 2-corner map with learned gears & dot RPM bar', descFr: 'Voitures proches, carte 2 prochains virages avec rapports appris & points RPM' },
@@ -23,6 +31,7 @@
     en: {
       'nav.preview': 'Preview',
       'nav.features': 'Features',
+      'nav.mount': 'MOZA R9 Mount',
       'nav.ui': 'Settings UI',
       'nav.install': 'Install',
       'nav.download': 'Download',
@@ -55,6 +64,21 @@
       'f6.tag': 'Dynamic overlays',
       'f6.title': 'Smart on-track alerts & auto night mode',
       'f6.desc': 'Grid launch RPM band, pit refuel calculator, peripheral flag glow, ABS/TC flashes, incidents & slow-down, auto SimHub game switch & night dim.',
+      'mount.kicker': 'Real-world rig example · 3D printable',
+      'mount.title': 'Custom MOZA R9 Mount for Trofeo Vision 11.3″',
+      'mount.desc': 'A dedicated, zero-support 3D-printed bracket designed to bolt the Thermalright Trofeo Vision directly onto a MOZA R9 wheelbase using its two native M3 screen holes.',
+      'mount.k1': 'Base mounting',
+      'mount.v1': '2× M3×8 (90 mm pitch)',
+      'mount.k2': 'Structure',
+      'mount.v2': 'Closed triangle · 10° tilt',
+      'mount.k3': 'Retention',
+      'mount.v3': 'Tool-free snap clips + USB-C notch',
+      'mount.k4': 'Cooling',
+      'mount.v4': '45° airflow cutouts over R9 fins',
+      'mount.k5': 'Print profile',
+      'mount.v5': '4 walls · 20% infill · 0.28 mm',
+      'mount.dl': 'Download 3MF Model',
+      'mount.guide': 'Print guide & full specs',
       'ui.kicker': 'Zero config files to edit',
       'ui.title': 'Dark Settings UI with live USB preview',
       'ui.desc': 'Customize all 4 columns, thresholds, proximity distance (8–50 m), wheel button, and test any overlay live on your physical screen in one click.',
@@ -82,6 +106,7 @@
     fr: {
       'nav.preview': 'Aperçu',
       'nav.features': 'Fonctions',
+      'nav.mount': 'Support MOZA R9',
       'nav.ui': 'Interface',
       'nav.install': 'Installer',
       'nav.download': 'Télécharger',
@@ -114,6 +139,21 @@
       'f6.tag': 'Vues dynamiques',
       'f6.title': 'Alertes en piste & mode nuit auto',
       'f6.desc': 'Départ grille, stands + ravitaillement, drapeaux en halo, flash ABS/TC, incidents & slow-down, bascule auto du jeu dans SimHub & mode nuit.',
+      'mount.kicker': 'Exemple concret sur rig · Imprimable en 3D',
+      'mount.title': 'Support dédié MOZA R9 pour Trofeo Vision 11.3″',
+      'mount.desc': 'Un support imprimé en 3D sans aucun support d’impression, conçu pour fixer le Thermalright Trofeo Vision directement dans les 2 trous M3 d’origine de la base MOZA R9.',
+      'mount.k1': 'Fixation base',
+      'mount.v1': '2× M3×8 (entraxe 90 mm)',
+      'mount.k2': 'Structure',
+      'mount.v2': 'Triangle fermé · incliné 10°',
+      'mount.k3': 'Maintien écran',
+      'mount.v3': 'Butées clipsées sans vis + USB-C',
+      'mount.k4': 'Refroidissement',
+      'mount.v4': 'Aérations 45° sur ailettes R9',
+      'mount.k5': 'Impression 3D',
+      'mount.v5': '4 parois · 20 % · couches 0,28 mm',
+      'mount.dl': 'Télécharger le modèle 3MF',
+      'mount.guide': 'Guide d’impression & cotes complètes',
       'ui.kicker': 'Zéro fichier à éditer',
       'ui.title': 'Réglages sombres avec aperçu USB en direct',
       'ui.desc': 'Personnalise les 4 colonnes, seuils, distance de déclenchement (8–50 m), bouton volant, et teste chaque visuel sur ton écran USB en 1 clic.',
@@ -142,13 +182,53 @@
 
   let lang = (navigator.language || 'en').toLowerCase().startsWith('fr') ? 'fr' : 'en';
   let activeId = SCREENS[0].id;
+  let activeMountId = MOUNT_VIEWS[0].id;
 
   const imgEl = document.getElementById('bezel-img');
   const titleEl = document.getElementById('bezel-title');
   const descEl = document.getElementById('bezel-desc');
   const tabsEl = document.getElementById('screen-tabs');
+  const mountImgEl = document.getElementById('mount-img');
+  const mountTitleEl = document.getElementById('mount-title');
+  const mountDescEl = document.getElementById('mount-desc');
+  const mountTabsEl = document.getElementById('mount-tabs');
+  const mountFrameEl = document.getElementById('mount-frame');
   const lightbox = document.getElementById('lightbox');
   const lightboxImg = document.getElementById('lightbox-img');
+
+  function renderMountTabs() {
+    if (!mountTabsEl) return;
+    mountTabsEl.innerHTML = '';
+    for (const v of MOUNT_VIEWS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tab-btn' + (v.id === activeMountId ? ' active' : '');
+      btn.textContent = lang === 'fr' ? v.fr : v.en;
+      btn.addEventListener('click', () => selectMount(v.id));
+      mountTabsEl.appendChild(btn);
+    }
+  }
+
+  function selectMount(id) {
+    if (!mountImgEl) return;
+    const v = MOUNT_VIEWS.find(x => x.id === id) || MOUNT_VIEWS[0];
+    activeMountId = v.id;
+    mountImgEl.style.opacity = '0.35';
+    mountImgEl.onload = () => { mountImgEl.style.opacity = '1'; };
+    mountImgEl.src = `${RAW_MOUNT}/${v.file}`;
+    mountImgEl.alt = lang === 'fr' ? v.fr : v.en;
+    mountTitleEl.textContent = lang === 'fr' ? v.fr : v.en;
+    mountDescEl.textContent = lang === 'fr' ? v.descFr : v.descEn;
+    renderMountTabs();
+  }
+
+  if (mountFrameEl) {
+    mountFrameEl.addEventListener('click', () => {
+      lightboxImg.src = mountImgEl.src;
+      lightboxImg.alt = mountImgEl.alt;
+      lightbox.classList.add('open');
+    });
+  }
 
   function renderTabs() {
     tabsEl.innerHTML = '';
@@ -187,6 +267,7 @@
       b.classList.toggle('active', b.dataset.lang === lang);
     });
     selectScreen(activeId);
+    selectMount(activeMountId);
   }
 
   document.querySelectorAll('.lang-btn').forEach(b => {

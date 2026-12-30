@@ -156,6 +156,7 @@ powershell -ExecutionPolicy Bypass -File .\construire.ps1
 | `Panel.cs`, `Show.cs`, `Trcc.cs` | Trofeo Vision WinUSB protocol, JPEG frame loop, and TRCC process hand-off |
 | `Settings.cs`, `DarkCombo.cs`, `Config.cs`, `Program.cs` | Dark WinForms Settings UI, JSON persistence, and entry point |
 | [`configs/`](configs/README.md) | Example SimRacing rig configs (iRacing, MOZA R9 Pit House, SimHub, Trofeo) |
+| [`hardware/moza-r9-mount/`](hardware/moza-r9-mount/README.md) | Zero-support 3D-printable MOZA R9 mount (`.3mf` + CAD views & print guide) |
 
 ---
 

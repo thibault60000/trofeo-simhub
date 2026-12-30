@@ -32,6 +32,7 @@
       <nav class="nav-links">
         <a href="#preview" data-i18n="nav.preview">Preview</a>
         <a href="#features" data-i18n="nav.features">Features</a>
+        <a href="#mount" data-i18n="nav.mount">MOZA R9 Mount</a>
         <a href="#ui" data-i18n="nav.ui">Settings UI</a>
         <a href="#install" data-i18n="nav.install">Install</a>
       </nav>
@@ -172,6 +173,58 @@
             <h3 data-i18n="f6.title">Smart on-track alerts &amp; auto night mode</h3>
             <p data-i18n="f6.desc">Grid launch RPM band, pit refuel calculator, peripheral flag glow, ABS/TC flashes, incidents &amp; slow-down, auto SimHub game switch &amp; night dim.</p>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="mount">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="section-kicker" data-i18n="mount.kicker">Real-world rig example · 3D printable</span>
+          <h2 data-i18n="mount.title">Custom MOZA R9 Mount for Trofeo Vision 11.3&Prime;</h2>
+          <p class="section-desc" data-i18n="mount.desc">
+            A dedicated, zero-support 3D-printed bracket designed to bolt the Thermalright Trofeo Vision directly onto a MOZA R9 wheelbase using its two native M3 screen holes.
+          </p>
+        </div>
+
+        <div class="mount-grid">
+          <div class="mount-viewer">
+            <div class="mount-frame" id="mount-frame" title="Click to zoom">
+              <img id="mount-img" src="https://raw.githubusercontent.com/thibault60000/trofeo-simhub/main/hardware/moza-r9-mount/images/mount-assembled.png" alt="MOZA R9 Trofeo Vision 3D mount" />
+            </div>
+            <div class="mount-caption">
+              <strong id="mount-title">Assembled on MOZA R9</strong>
+              <span id="mount-desc"></span>
+            </div>
+            <div class="mount-tabs" id="mount-tabs" role="tablist" aria-label="MOZA R9 mount views"></div>
+          </div>
+
+          <div class="mount-specs">
+            <div class="mount-badge-row">
+              <span class="sim-pill"><b>MOZA R9</b> · 90 mm M3</span>
+              <span class="sim-pill"><b>0 Supports</b></span>
+              <span class="sim-pill"><b>~148 g PLA</b></span>
+            </div>
+
+            <div class="spec-list">
+              <div class="spec-row"><span data-i18n="mount.k1">Base mounting</span><strong data-i18n="mount.v1">2&times; M3&times;8 (90 mm pitch)</strong></div>
+              <div class="spec-row"><span data-i18n="mount.k2">Structure</span><strong data-i18n="mount.v2">Closed triangle · 10&deg; tilt</strong></div>
+              <div class="spec-row"><span data-i18n="mount.k3">Retention</span><strong data-i18n="mount.v3">Tool-free snap clips + USB-C notch</strong></div>
+              <div class="spec-row"><span data-i18n="mount.k4">Cooling</span><strong data-i18n="mount.v4">45&deg; airflow cutouts over R9 fins</strong></div>
+              <div class="spec-row" style="border-bottom:none;padding-bottom:0;"><span data-i18n="mount.k5">Print profile</span><strong data-i18n="mount.v5">4 walls · 20% infill · 0.28 mm</strong></div>
+            </div>
+
+            <div class="mount-actions">
+              <a class="btn btn-primary" href="https://raw.githubusercontent.com/thibault60000/trofeo-simhub/main/hardware/moza-r9-mount/moza-r9-trofeo-vision-mount.3mf" download="moza-r9-trofeo-vision-mount.3mf">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span data-i18n="mount.dl">Download 3MF Model</span>
+                <span class="btn-meta">93 KB</span>
+              </a>
+              <a class="btn btn-sm" href="https://github.com/thibault60000/trofeo-simhub/tree/main/hardware/moza-r9-mount" target="_blank" rel="noopener" data-i18n="mount.guide">
+                Print guide &amp; full specs
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
