@@ -20,20 +20,20 @@ sealed class Show
 
     // the game whose made-up drive is shown, "" for none
     public volatile string Demo = "";
-    public volatile string State = "Démarrage…";
+    public volatile string State = "";
     public volatile string Event = ""; // for the tests
     public volatile bool Ending; // Windows is closing: nothing to give back
 
     public Show(Config c, Reader r, bool panel = true)
     {
-        config = c; reader = r;
+        config = c; reader = r; State = I18n.T("status.starting");
         thread = new Thread(Loop) { Name = "panel", IsBackground = true };
         if (panel) thread.Start();
     }
 
     public void Stop() { stop = true; if (thread.IsAlive) thread.Join(8000); }
 
-    public string Status => !reader.Online ? "SimHub n'est pas lancé" : reader.Game == "" ? "SimHub prêt" : "SimHub prêt · " + Game.Of(reader.Game) switch { { Key: "autre" } => reader.Game, var g => g.Title };
+    public string Status => !reader.Online ? I18n.T("status.noSimHub") : reader.Game == "" ? I18n.T("status.ready") : I18n.T("status.ready") + " · " + Game.Of(reader.Game) switch { { Key: "autre" } => reader.Game, var g => g.DisplayTitle };
 
     string played = "";
     double from;
@@ -65,13 +65,13 @@ sealed class Show
         int tries = 0;
         while (!stop)
         {
-            if (!Wanted) { State = "En attente d'un jeu"; GiveBack(); Rest(500); tries = 0; continue; }
+            if (!Wanted) { State = I18n.T("status.waitingGame"); GiveBack(); Rest(500); tries = 0; continue; }
             using (var panel = Take(ref tries, out var why))
             {
                 if (panel is null) { State = why; Rest(2000); continue; }
                 tries = 0;
                 try { Play(panel, board); }
-                catch (Exception e) when (e is Win32Exception or IOException) { State = "Écran perdu, nouvel essai…"; }
+                catch (Exception e) when (e is Win32Exception or IOException) { State = I18n.T("status.panelLost"); }
                 finally { Fine(false); }
             }
             Rest(300);
@@ -83,10 +83,10 @@ sealed class Show
     {
         if (Trcc.Running)
         {
-            State = "Fermeture de TRCC…";
+            State = I18n.T("status.closingTrcc");
             // permission is asked once, then only the gentle way: no window popping up again and again
             if (Trcc.Close(tries++ == 0)) tookFromTrcc = true;
-            else { why = "TRCC garde l'écran : ferme-le"; return null; }
+            else { why = I18n.T("status.trccBusy"); return null; }
         }
         return Panel.Open(out why);
     }
@@ -169,7 +169,7 @@ sealed class Show
             double done = clock.Elapsed.TotalSeconds;
             if (done - since >= 2)
             {
-                State = Demo != "" ? $"Démo · {sent / (done - since):0} images/s" : t is null ? Status : $"{Game.Of(t.Game).Title} · {sent / (done - since):0} images/s";
+                State = Demo != "" ? $"{I18n.T("status.demo")} · {sent / (done - since):0} {I18n.T("status.fps")}" : t is null ? Status : $"{Game.Of(t.Game).DisplayTitle} · {sent / (done - since):0} {I18n.T("status.fps")}";
                 since = done; sent = 0;
             }
         }

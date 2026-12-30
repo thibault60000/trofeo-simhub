@@ -17,6 +17,7 @@ static class Program
         var url = Arg("--url") ?? "http://127.0.0.1:8888";
         var home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TrofeoSimHub", "reglages.json");
         var config = Config.Load(Arg("--reglages") ?? home);
+        if (Arg("--lang") is { Length: > 0 } cliLang) { I18n.Set(cliLang); config.Language = I18n.Configured; }
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
 
@@ -57,9 +58,11 @@ static class Program
             window.Activate();
         }
         var line = new ToolStripMenuItem("…") { Enabled = false };
+        var openItem = new ToolStripMenuItem(I18n.T("tray.settings"), null, (_, _) => Open());
+        var quitItem = new ToolStripMenuItem(I18n.T("tray.quit"), null, (_, _) => Application.Exit());
         var menu = new ContextMenuStrip();
-        menu.Items.AddRange([line, new ToolStripSeparator(), new ToolStripMenuItem("Réglages", null, (_, _) => Open()),
-            new ToolStripMenuItem("Quitter", null, (_, _) => Application.Exit())]);
+        menu.Items.AddRange([line, new ToolStripSeparator(), openItem, quitItem]);
+        menu.Opening += (_, _) => { openItem.Text = I18n.T("tray.settings"); quitItem.Text = I18n.T("tray.quit"); };
         using var icon = new NotifyIcon { Icon = Logo(), Text = "Trofeo SimHub", ContextMenuStrip = menu, Visible = true };
         icon.DoubleClick += (_, _) => Open();
 
@@ -176,7 +179,7 @@ static class Program
             }
             return;
         }
-        board.Draw(bmp, t, "SimHub prêt", demoAt, screen, config);
+        board.Draw(bmp, t, I18n.T("status.ready"), demoAt, screen, config);
         bmp.Save(file, ImageFormat.Png);
         using var mem = new MemoryStream();
         var w = Stopwatch.StartNew();

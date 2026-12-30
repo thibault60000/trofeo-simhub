@@ -183,7 +183,7 @@ sealed class Director(Dictionary<string, int> sides)
         else if (!may || now - duelLast > 1.2 && now - duelFrom > 1.8 && now - passedAt > 1.8) duel = false;
         if (Focus is null)
         {
-            if (Side != 0) { DuelTitle = Side == 2 ? "3 DE FRONT" : Side < 0 ? (t.SpotLeftCount >= 2 ? "2 À GAUCHE" : "À GAUCHE") : (t.SpotRightCount >= 2 ? "2 À DROITE" : "À DROITE"); DuelMood = -1; }
+            if (Side != 0) { DuelTitle = Side == 2 ? I18n.T("spot.threeWide") : Side < 0 ? (t.SpotLeftCount >= 2 ? I18n.T("spot.left2") : I18n.T("spot.left")) : (t.SpotRightCount >= 2 ? I18n.T("spot.right2") : I18n.T("spot.right")); DuelMood = -1; }
             return;
         }
         if (!Cars.ContainsKey(Focus.Id)) { if (duelK <= 0) Focus = null; return; }
@@ -192,18 +192,18 @@ sealed class Director(Dictionary<string, int> sides)
         int here = f.Long > 5.0 ? 1 : f.Long < -5.0 ? -1 : 0;
         if (here != 0)
         {
-            if (f.Came == -here) { passed = here > 0 ? "IL T'A PASSÉ" : "TU L'AS PASSÉ"; passedAt = now; DuelMood = here > 0 ? -1 : 1; }
+            if (f.Came == -here) { passed = here > 0 ? I18n.T("spot.passedYou") : I18n.T("spot.youPassed"); passedAt = now; DuelMood = here > 0 ? -1 : 1; }
             f.Came = here;
         }
         if (now - passedAt < 1.8) { DuelTitle = passed; return; }
-        string where = Side == 2 ? "3 DE FRONT"
-            : Side < 0 ? (t.SpotLeftCount >= 2 ? "2 À GAUCHE" : "À GAUCHE")
-            : Side > 0 ? (t.SpotRightCount >= 2 ? "2 À DROITE" : "À DROITE")
-            : f.Sided && Math.Abs(f.Lat) > 1.2 ? f.Lat < 0 ? "À GAUCHE" : "À DROITE" : "";
+        string where = Side == 2 ? I18n.T("spot.threeWide")
+            : Side < 0 ? (t.SpotLeftCount >= 2 ? I18n.T("spot.left2") : I18n.T("spot.left"))
+            : Side > 0 ? (t.SpotRightCount >= 2 ? I18n.T("spot.right2") : I18n.T("spot.right"))
+            : f.Sided && Math.Abs(f.Lat) > 1.2 ? f.Lat < 0 ? I18n.T("spot.left") : I18n.T("spot.right") : "";
         DuelTitle = where != "" && (here == 0 || Side != 0) ? where
-            : here == 0 ? "CÔTE À CÔTE"
-            : here < 0 ? f.Closing > .8 ? (where == "" ? "IL REVIENT" : "ARRIVE " + where) : "DERRIÈRE TOI"
-            : f.Closing < -.8 ? "TU LE RATTRAPES" : "DEVANT TOI";
+            : here == 0 ? I18n.T("spot.sideBySide")
+            : here < 0 ? f.Closing > .8 ? (where == "" ? I18n.T("spot.closing") : I18n.T("spot.comingSide") + where) : I18n.T("spot.behind")
+            : f.Closing < -.8 ? I18n.T("spot.catching") : I18n.T("spot.ahead");
         DuelMood = Side != 0 || here == 0 ? -1 : here < 0 ? f.Closing > .8 ? -1 : 0 : 1;
     }
 
@@ -216,11 +216,11 @@ sealed class Director(Dictionary<string, int> sides)
             bool record = b.Best > TimeSpan.Zero && b.Last <= b.Best;
             var to = record ? a.Best : b.Best; // a record is compared with the one it beats
             double? gap = to > TimeSpan.Zero && to != b.Last ? (b.Last - to).TotalSeconds : null;
-            Left = new("tour", now, 6) { Title = record ? "MEILLEUR TOUR" : "TOUR BOUCLÉ", Big = Board.Clock(b.Last, 3), Mood = record ? 2 : 0,
-                Small = gap is { } g ? g.ToString("+0.000;-0.000", System.Globalization.CultureInfo.InvariantCulture) + (record ? " sur l'ancien" : " sur ton meilleur") : "" };
+            Left = new("tour", now, 6) { Title = record ? I18n.T("card.bestLap") : I18n.T("card.lapDone"), Big = Board.Clock(b.Last, 3), Mood = record ? 2 : 0,
+                Small = gap is { } g ? g.ToString("+0.000;-0.000", System.Globalization.CultureInfo.InvariantCulture) + (record ? I18n.T("card.vsOld") : I18n.T("card.vsBest")) : "" };
         }
         if (v.Lap && b.Flag == "Checkered" && a.Flag != "Checkered" && b.Race && b.Position > 0)
-            Left = new("arrivee", now, 12) { Title = "ARRIVÉE", Big = "P" + b.Position, Small = b.Cars > 1 ? "sur " + b.Cars : "", Mood = b.Position <= 3 ? 2 : 0 };
+            Left = new("arrivee", now, 12) { Title = I18n.T("card.finish"), Big = "P" + b.Position, Small = b.Cars > 1 ? I18n.T("launch.of") + b.Cars : "", Mood = b.Position <= 3 ? 2 : 0 };
 
         // a place counts once it holds a second: timing hesitates when two cars are level
         if (b.Position != a.Position) placeAt = now;
@@ -228,7 +228,7 @@ sealed class Director(Dictionary<string, int> sides)
         else if (b.Position > 0 && b.Position != place && now - placeAt > 1)
         {
             if (v.Place && b.Race && Left is not { Kind: "tour" or "arrivee" })
-                Left = new("place", now, 4) { Title = b.Position < place ? "PLACE GAGNÉE" : "PLACE PERDUE", Big = "P" + b.Position, Small = "tu étais P" + place, Mood = b.Position < place ? 1 : -1 };
+                Left = new("place", now, 4) { Title = b.Position < place ? I18n.T("card.posGain") : I18n.T("card.posLost"), Big = "P" + b.Position, Small = I18n.T("card.wasPos") + place, Mood = b.Position < place ? 1 : -1 };
             place = b.Position;
         }
 
@@ -239,17 +239,17 @@ sealed class Director(Dictionary<string, int> sides)
                 if (x > 0 && y >= 0 && Math.Abs(x - y) > .04)
                     Right = new("reglage", now, 2.2) { Title = name, Big = y.ToString(f, System.Globalization.CultureInfo.InvariantCulture), Small = (y > x ? "+" : "-") + Math.Abs(y - x).ToString(f, System.Globalization.CultureInfo.InvariantCulture), Mood = y > x ? 1 : -1 };
             }
-            Changed("ANTIPATINAGE", a.Tc, b.Tc, "0");
+            Changed(I18n.T("card.tc"), a.Tc, b.Tc, "0");
             Changed("ABS", a.Abs, b.Abs, "0");
-            Changed("CARTOGRAPHIE", a.Map, b.Map, "0");
-            Changed("COUPURE TC", a.X("tcCut") ?? 0, b.X("tcCut") ?? 0, "0");
-            Changed("FREINS AVANT", a.BrakeBias ?? 0, b.BrakeBias ?? 0, "0.0");
+            Changed(I18n.T("card.map"), a.Map, b.Map, "0");
+            Changed(I18n.T("hud.tcCut"), a.X("tcCut") ?? 0, b.X("tcCut") ?? 0, "0");
+            Changed(I18n.T("card.brakeBias"), a.BrakeBias ?? 0, b.BrakeBias ?? 0, "0.0");
         }
 
         if (b.FuelLaps is { } l)
         {
             if (v.Fuel && !low && l < fuelLaps && !b.InPit)
-                Right = new("essence", now, 6) { Title = "CARBURANT BAS", Big = l.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture), Small = "tours restants", Mood = -1 };
+                Right = new("essence", now, 6) { Title = I18n.T("card.lowFuel"), Big = l.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture), Small = I18n.T("card.lapsLeft"), Mood = -1 };
             // back above by a margin only: around the limit it would ring at each corner
             if (l < fuelLaps) low = true; else if (l > fuelLaps + .7) low = false;
         }
@@ -264,14 +264,14 @@ sealed class Director(Dictionary<string, int> sides)
                 double left = max > 0 ? Math.Max(0, max - incB) : 0;
                 Right = new("incident", now, 3.8)
                 {
-                    Title = $"INCIDENT +{(incB - incA):0}x",
+                    Title = $"{I18n.T("card.incident")} +{(incB - incA):0}x",
                     Big = max > 0 ? $"{incB:0}x/{max:0}" : $"{incB:0}x",
-                    Small = max > 0 ? (left <= 0 ? "DISQUALIFICATION" : $"{left:0}x avant DQ") : "Limites de piste",
+                    Small = max > 0 ? (left <= 0 ? I18n.T("card.dq") : $"{left:0}x{I18n.T("card.beforeDq")}") : I18n.T("card.trackLimits"),
                     Mood = -1,
                 };
             }
             if ((b.X("slowdown") ?? 0) > .5 && (a.X("slowdown") ?? 0) <= .5)
-                Left = new("incident", now, 4.5) { Title = "PÉNALITÉ", Big = "SLOW DOWN", Small = "Ralentis pour rendre le temps", Mood = -1 };
+                Left = new("incident", now, 4.5) { Title = I18n.T("card.penalty"), Big = "SLOW DOWN", Small = I18n.T("card.slowDownDesc"), Mood = -1 };
         }
     }
 
@@ -285,7 +285,7 @@ sealed class Director(Dictionary<string, int> sides)
         var (t0, s0) = speeds.Peek();
         if (now - t0 is > .06 and < .3 && (s0 - t.Speed) / 3.6 / (now - t0) > 8 * 9.81 && Right is not { Kind: "choc" })
         {
-            Right = new("choc", now, 5) { Title = "CHOC", Big = "-" + (s0 - t.Speed).ToString("0"), Small = "km/h d'un coup, à " + s0.ToString("0"), Mood = -1 };
+            Right = new("choc", now, 5) { Title = I18n.T("card.shock"), Big = "-" + (s0 - t.Speed).ToString("0"), Small = I18n.T("card.shockDesc") + s0.ToString("0"), Mood = -1 };
             sprintFrom = -1;
             if (Left is { Kind: "sprint" }) Left.Until = Math.Min(Left.Until, now + .3);
             return;
@@ -309,7 +309,7 @@ sealed class Director(Dictionary<string, int> sides)
         }
         if (t.Speed > 25)
         {
-            if (Left is not { Kind: "sprint" }) Left = new("sprint", now, 60) { Title = "DÉPART ARRÊTÉ" };
+            if (Left is not { Kind: "sprint" }) Left = new("sprint", now, 60) { Title = I18n.T("card.sprint") };
             Left.Until = now + 60;
             Left.Big = sprint100; Left.Small = sprint200 + "|" + sprint400 + "|" + (now - sprintFrom).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
         }

@@ -22,7 +22,7 @@ sealed partial class Board
     void Map(Telemetry t, float x, double now)
     {
         var circuit = overrideCircuit ?? trackMap.Update(t);
-        Title("VIRAGES", x);
+        Title(I18n.T("map.title"), x);
 
         if (circuit is null)
         {
@@ -30,16 +30,16 @@ sealed partial class Board
             if (trackMap.IsRecording)
             {
                 int pct = trackMap.RecordProgress;
-                Say("APPRENTISSAGE", 24, true, accent, x + Col / 2, 232, .5f);
+                Say(I18n.T("map.learning"), 24, true, accent, x + Col / 2, 232, .5f);
                 Say(pct + " %", 64, true, Ink, x + Col / 2, 304, .5f);
                 Bar(x + 36, 326, Col - 72, 12, pct / 100.0, accent);
-                Say("1er tour pour tracer", 22, false, Dim, x + Col / 2, 376, .5f);
+                Say(I18n.T("map.lap1Hint"), 22, false, Dim, x + Col / 2, 376, .5f);
             }
             else
             {
-                Say("EN ATTENTE", 26, true, Dim, x + Col / 2, 266, .5f);
-                Say("Roule 1 tour pour", 22, false, Dim, x + Col / 2, 314, .5f);
-                Say("enregistrer la carte", 22, false, Dim, x + Col / 2, 344, .5f);
+                Say(I18n.T("map.waiting"), 26, true, Dim, x + Col / 2, 266, .5f);
+                Say(I18n.T("map.waitLine1"), 22, false, Dim, x + Col / 2, 314, .5f);
+                Say(I18n.T("map.waitLine2"), 22, false, Dim, x + Col / 2, 344, .5f);
             }
             return;
         }
@@ -51,7 +51,7 @@ sealed partial class Board
         if (brakeNow)
         {
             double pulse = .65 + .35 * Math.Sin(now * 18);
-            Say("FREINE", 30, true, ScaleColor(Bad, (float)pulse), x + Col, 118, 1);
+            Say(I18n.T("map.brake"), 30, true, ScaleColor(Bad, (float)pulse), x + Col, 118, 1);
             using var bp = new Pen(ScaleColor(Bad, (float)pulse), 3f);
             using var br = RoundedRect(x + 1, 177, Col - 2, 238, 12);
             g.DrawPath(bp, br);
@@ -59,7 +59,7 @@ sealed partial class Board
         else if (c1 is { } next)
         {
             var cCol = d1 < 120 ? SeverityColor(next.Severity) : Ink;
-            string head = d1 <= 6 ? "VIRAGE" : $"{Round5(d1)} m";
+            string head = d1 <= 6 ? I18n.T("map.corner") : $"{Round5(d1)} m";
             Say(head, 30, true, cCol, x + Col, 118, 1);
         }
 
@@ -96,8 +96,8 @@ sealed partial class Board
             var col1 = brakeNow ? Bad : SeverityColor(first.Severity);
             Box(x, y, 5, headerH, col1, 3);
             DrawTurnIcon(x + 20, y + headerH / 2, first.Right, first.Severity, col1);
-            Say(first.Right ? "D" : "G", 21, true, Ink, x + 36, y + 24);
-            string dTxt = brakeNow ? "FREINE" : d1 <= 6 ? "DANS" : $"{Round5(d1)}m";
+            Say(first.Right ? I18n.T("map.right") : I18n.T("map.left"), 21, true, Ink, x + 36, y + 24);
+            string dTxt = brakeNow ? I18n.T("map.brake") : d1 <= 6 ? I18n.T("map.inside") : $"{Round5(d1)}m";
             Say(dTxt, 20, true, brakeNow ? Bad : d1 < 110 ? col1 : Ink, x + 56, y + 24);
             int g1 = trackMap.CornerGear(circuit, first);
             if (g1 > 0 && !brakeNow)
@@ -111,7 +111,7 @@ sealed partial class Board
             var col2 = Color.FromArgb(190, SeverityColor(second.Severity));
             Say("›", 20, false, Dim, x + w - 82, y + 23);
             DrawTurnIcon(x + w - 58, y + headerH / 2, second.Right, second.Severity, col2);
-            Say(second.Right ? "D" : "G", 19, true, Dim, x + w - 40, y + 24);
+            Say(second.Right ? I18n.T("map.right") : I18n.T("map.left"), 19, true, Dim, x + w - 40, y + 24);
             int g2 = trackMap.CornerGear(circuit, second);
             if (g2 > 0) Say(g2.ToString(), 18, true, Dim, x + w - 16, y + 24, .5f);
         }
@@ -355,8 +355,8 @@ sealed partial class Board
         var col = brakeNow ? Bad : SeverityColor(ci.Severity);
         Box(bx, by, 6, h, primary ? col : Color.FromArgb(145, col), 3);
         DrawTurnIcon(bx + 23, by + h / 2, ci.Right, ci.Severity, primary ? col : Color.FromArgb(190, col));
-        string dir = ci.Right ? "D" : "G";
-        string dTxt = dist <= 6 ? "DANS" : $"{Round5(dist)}m";
+        string dir = ci.Right ? I18n.T("map.right") : I18n.T("map.left");
+        string dTxt = dist <= 6 ? I18n.T("map.inside") : $"{Round5(dist)}m";
         Say(dir, 22, true, primary ? Ink : Dim, bx + 40, by + 28);
         if (gear > 0)
         {

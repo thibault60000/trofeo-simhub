@@ -14,6 +14,7 @@ sealed class Config
     public bool StartSimHub { get; set; }
     public bool AutoSwitchSimHub { get; set; } = true;
     public bool Mph { get; set; }
+    public string Language { get; set; } = "auto";
     public int Light { get; set; } = 100;
     public bool NightDim { get; set; }
     // Steering wheel button (winmm joyId + 1-based button index) to cycle cockpit pages; -1 = disabled
@@ -40,6 +41,8 @@ sealed class Config
         c.Views.DuelMeters = Math.Min(50, Math.Max(8, c.Views.DuelMeters));
         c.Sides ??= [];
         c.Light = Math.Min(100, Math.Max(20, c.Light));
+        I18n.Set(c.Language);
+        c.Language = I18n.Configured;
         foreach (var g in Game.All)
         {
             if (!c.Screens.TryGetValue(g.Key, out var s) || s is null) { c.Screens[g.Key] = g.Default.Copy(); continue; }

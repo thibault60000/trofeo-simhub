@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 
 namespace TrofeoSimHub;
 
-// Every change is saved and shown at once: there is no "apply"
+// Every change is saved and shown at once: there is no "apply" button.
 sealed class Settings : Form
 {
     static readonly Color
@@ -27,7 +27,9 @@ sealed class Settings : Form
     readonly Bitmap picture = new(1920, 440, PixelFormat.Format24bppRgb);
     readonly PictureBox preview = new() { SizeMode = PictureBoxSizeMode.Zoom, Dock = DockStyle.Top, BackColor = Color.FromArgb(7, 9, 12) };
     readonly Panel_ body = new() { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Back };
-    readonly ListBox list = new() { Dock = DockStyle.Left, BorderStyle = BorderStyle.None, BackColor = Side, ForeColor = Ink, DrawMode = DrawMode.OwnerDrawFixed, IntegralHeight = false };
+    readonly System.Windows.Forms.Panel sidebar = new() { Dock = DockStyle.Left, BackColor = Side };
+    readonly ListBox list = new() { Dock = DockStyle.Fill, BorderStyle = BorderStyle.None, BackColor = Side, ForeColor = Ink, DrawMode = DrawMode.OwnerDrawFixed, IntegralHeight = false };
+    readonly DarkCombo sideLang = new();
     readonly Label state = new() { Dock = DockStyle.Bottom, BackColor = Side, ForeColor = Dim, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
     readonly System.Windows.Forms.Timer tick = new() { Interval = 50 };
     readonly System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
@@ -35,6 +37,7 @@ sealed class Settings : Form
     readonly Font sectionFont;
     readonly float k;
     System.Windows.Forms.Timer? wheelListen;
+    bool syncingLang;
     int row, shift;
 
     sealed class Panel_ : System.Windows.Forms.Panel { public Panel_() => DoubleBuffered = true; }
@@ -55,10 +58,9 @@ sealed class Settings : Form
         StartPosition = FormStartPosition.CenterScreen;
         body.AutoScrollMargin = new Size(0, P(24));
 
-        list.Width = P(248); list.ItemHeight = P(42);
-        list.Items.Add(new Choice("", "Général"));
-        list.Items.Add(new Choice("*", "Vues dynamiques"));
-        foreach (var g in Game.All) list.Items.Add(new Choice(g.Key, g.Title));
+        // Sidebar with navigation list + bottom language flag picker
+        sidebar.Width = P(248);
+        list.ItemHeight = P(40);
         list.DrawItem += (_, e) =>
         {
             if (e.Index < 0) return;
@@ -66,7 +68,7 @@ sealed class Settings : Form
             using var bg = new SolidBrush(on ? Field : Side);
             e.Graphics.FillRectangle(bg, e.Bounds);
 
-            // Subtle divider between global tabs ("Général", "Vues dynamiques") and game profiles
+            // Subtle divider between global tabs ("General", "Dynamic views") and game profiles
             if (e.Index == 2)
             {
                 using var sep = new Pen(Divider, 1);
@@ -84,11 +86,26 @@ sealed class Settings : Form
                 on ? Ink : Color.FromArgb(200, 208, 220),
                 TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         };
-        list.SelectedIndexChanged += (_, _) => Fill();
+        list.SelectedIndexChanged += (_, _) => { if (!syncingLang && list.SelectedItem is not null) Fill(); };
+
+        var langWrap = new System.Windows.Forms.Panel { Dock = DockStyle.Bottom, Height = P(52), BackColor = Side, Padding = new Padding(P(12), P(10), P(12), P(10)) };
+        langWrap.Paint += (_, e) => { using var p = new Pen(Divider, 1); e.Graphics.DrawLine(p, P(12), 0, langWrap.Width - P(12), 0); };
+        sideLang.Dock = DockStyle.Fill;
+        sideLang.ItemHeight = P(26);
+        sideLang.FlagOf = item => item is Choice ch ? ch.Key : null;
+        sideLang.MouseWheel += (_, e) => ((HandledMouseEventArgs)e).Handled = true;
+        sideLang.SelectedIndexChanged += (_, _) =>
+        {
+            if (syncingLang || sideLang.SelectedItem is not Choice ch) return;
+            ApplyLanguage(ch.Key);
+        };
+        langWrap.Controls.Add(sideLang);
+        sidebar.Controls.Add(list);
+        sidebar.Controls.Add(langWrap);
 
         state.Height = P(34);
         state.Padding = new Padding(P(16), 0, P(16), 0);
-        Controls.Add(body); Controls.Add(preview); Controls.Add(list); Controls.Add(state);
+        Controls.Add(body); Controls.Add(preview); Controls.Add(sidebar); Controls.Add(state);
         Resize += (_, _) => Shape();
         tick.Tick += (_, _) => Draw();
         VisibleChanged += (_, _) => tick.Enabled = Visible;
@@ -99,7 +116,9 @@ sealed class Settings : Form
             // closing the window leaves the app beside the clock
             if (e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; Hide(); }
         };
-        list.SelectedIndex = 0;
+
+        PopulateLangCombo(sideLang);
+        RebuildSidebar("");
         Shape();
     }
 
@@ -122,26 +141,63 @@ sealed class Settings : Form
     {
         base.OnHandleCreated(e);
         int on = 1;
-        DwmSetWindowAttribute(Handle, 20, ref on, 4); // a dark title bar
+        DwmSetWindowAttribute(Handle, 20, ref on, 4); // dark title bar
     }
     [DllImport("dwmapi")] static extern int DwmSetWindowAttribute(IntPtr w, int what, ref int value, int size);
 
     int P(int v) => (int)Math.Round(v * k);
-    string Key => ((Choice)list.SelectedItem).Key;
+    string Key => list.SelectedItem is Choice ch ? ch.Key : "";
     static Color Tint(string s) { try { return ColorTranslator.FromHtml(s); } catch (Exception) { return Dim; } }
     static Color ContrastInk(Color c) => (0.299 * c.R + 0.587 * c.G + 0.114 * c.B) > 135 ? Color.FromArgb(14, 17, 22) : Ink;
 
-    void Shape() => preview.Height = Math.Max(1, (ClientSize.Width - list.Width) * 440 / 1920);
+    void Shape() => preview.Height = Math.Max(1, (ClientSize.Width - sidebar.Width) * 440 / 1920);
 
     public void Pick(string game) { for (int i = 0; i < list.Items.Count; i++) if (((Choice)list.Items[i]).Key == game) list.SelectedIndex = i; }
 
-    // the window as it is on the screen, for the tests (never forces TopMost over Screen 1)
+    // Captures the window off-screen without forcing TopMost over Screen 1
     public void Snap(string file)
     {
         Refresh();
         using var b = new Bitmap(Width, Height);
         DrawToBitmap(b, new Rectangle(0, 0, Width, Height));
         b.Save(file, ImageFormat.Png);
+    }
+
+    void PopulateLangCombo(DarkCombo combo)
+    {
+        syncingLang = true;
+        combo.Items.Clear();
+        var all = I18n.ChoiceList();
+        foreach (var (key, title) in all) combo.Items.Add(new Choice(key, title));
+        combo.SelectedIndex = Math.Max(0, Array.FindIndex(all, a => a.Key == config.Language));
+        syncingLang = false;
+    }
+
+    void RebuildSidebar(string selectKey)
+    {
+        syncingLang = true;
+        list.BeginUpdate();
+        list.Items.Clear();
+        list.Items.Add(new Choice("", I18n.T("nav.general")));
+        list.Items.Add(new Choice("*", I18n.T("nav.views")));
+        foreach (var g in Game.All) list.Items.Add(new Choice(g.Key, g.DisplayTitle));
+        int idx = 0;
+        for (int i = 0; i < list.Items.Count; i++)
+            if (((Choice)list.Items[i]).Key == selectKey) { idx = i; break; }
+        list.SelectedIndex = idx;
+        list.EndUpdate();
+        syncingLang = false;
+        Fill();
+    }
+
+    void ApplyLanguage(string langCode)
+    {
+        config.Language = langCode;
+        I18n.Set(langCode);
+        Save();
+        PopulateLangCombo(sideLang);
+        RebuildSidebar(Key);
+        Draw();
     }
 
     void StopWheelListen()
@@ -177,7 +233,7 @@ sealed class Settings : Form
     void Save()
     {
         try { config.Save(); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { state.Text = "Réglages non enregistrés : " + e.Message; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { state.Text = I18n.T("set.saveErr") + e.Message; }
     }
 
     void Fill()
@@ -199,24 +255,43 @@ sealed class Settings : Form
 
     void General()
     {
-        Section("DÉMARRAGE & SIMHUB");
-        Check("Démarrer avec Windows", Config.WithWindows, v => Config.WithWindows = v);
-        Check("Prendre l'écran seulement quand un jeu tourne (TRCC garde l'écran le reste du temps)", config.OnlyInGame, v => config.OnlyInGame = v);
-        Check("Rendre l'écran à TRCC ensuite, ou en quittant", config.GiveBack, v => config.GiveBack = v);
-        Check("Lancer SimHub avec l'app", config.StartSimHub, v => config.StartSimHub = v);
-        Check("Forcer la sélection du jeu dans SimHub à l'ouverture d'un jeu", config.AutoSwitchSimHub, v => config.AutoSwitchSimHub = v);
+        Section(I18n.T("sec.startup"));
+        Check(I18n.T("set.withWindows"), Config.WithWindows, v => Config.WithWindows = v);
+        Check(I18n.T("set.onlyInGame"), config.OnlyInGame, v => config.OnlyInGame = v);
+        Check(I18n.T("set.giveBack"), config.GiveBack, v => config.GiveBack = v);
+        Check(I18n.T("set.startSimHub"), config.StartSimHub, v => config.StartSimHub = v);
+        Check(I18n.T("set.autoSwitch"), config.AutoSwitchSimHub, v => config.AutoSwitchSimHub = v);
 
-        Section("AFFICHAGE & LUMINOSITÉ");
-        Check("Vitesses en mph", config.Mph, v => config.Mph = v);
-        Number("Luminosité (%)", 20, 100, 0, 5, config.Light, v => config.Light = (int)v);
-        Check("Mode nuit automatique : réduire la luminosité le soir (21h – 7h, max 45 %)", config.NightDim, v => config.NightDim = v);
+        Section(I18n.T("sec.display"));
+        Name_(I18n.T("set.language"), 224);
+        var langCombo = new DarkCombo
+        {
+            Left = P(254), Top = row, Width = P(234), ItemHeight = P(26),
+            AccessibleName = I18n.T("set.language"),
+            FlagOf = item => item is Choice ch ? ch.Key : null,
+        };
+        PopulateLangCombo(langCombo);
+        langCombo.MouseWheel += (_, e) => ((HandledMouseEventArgs)e).Handled = true;
+        langCombo.SelectedIndexChanged += (_, _) =>
+        {
+            if (syncingLang || langCombo.SelectedItem is not Choice ch) return;
+            ApplyLanguage(ch.Key);
+        };
+        body.Controls.Add(langCombo);
+        row += P(40);
 
-        Section("CONTRÔLE AU VOLANT");
-        // Steering wheel button binding for cycling cockpit pages (Normal -> Carte & Spotter -> Stratégie)
+        Check(I18n.T("set.mph"), config.Mph, v => config.Mph = v);
+        Number(I18n.T("set.light"), 20, 100, 0, 5, config.Light, v => config.Light = (int)v);
+        Check(I18n.T("set.nightDim"), config.NightDim, v => config.NightDim = v);
+
+        Section(I18n.T("sec.wheel"));
+        // Steering wheel button binding for cycling cockpit pages (Dashboard -> Map & Spotter -> Strategy)
         int wRow = row;
-        Name_("Bouton volant (pages)", 210);
-        string BindText() => config.PageJoy >= 0 && config.PageButton > 0 ? $"Volant #{config.PageJoy + 1} · Bouton {config.PageButton}" : "Assigner un bouton…";
-        row = wRow; shift = P(216);
+        Name_(I18n.T("set.wheelBtn"), 224);
+        string BindText() => config.PageJoy >= 0 && config.PageButton > 0
+            ? string.Format(I18n.T("set.wheelBound"), config.PageJoy + 1, config.PageButton)
+            : I18n.T("set.wheelAssign");
+        row = wRow; shift = P(230);
         Button bindBtn = null!;
         bindBtn = Act(BindText(), () =>
         {
@@ -228,7 +303,7 @@ sealed class Settings : Form
             }
             var baseline = WheelInput.Snapshot();
             var startAt = DateTime.UtcNow;
-            bindBtn.Text = "Appuie sur le volant…";
+            bindBtn.Text = I18n.T("set.wheelPress");
             bindBtn.BackColor = Blue;
             bindBtn.ForeColor = ContrastInk(Blue);
             wheelListen = new System.Windows.Forms.Timer { Interval = 50 };
@@ -250,8 +325,8 @@ sealed class Settings : Form
             wheelListen.Start();
         });
         bindBtn.Width = P(234); bindBtn.Height = P(32);
-        row = wRow; shift = P(460);
-        var clearBtn = Act("Effacer", () =>
+        row = wRow; shift = P(474);
+        var clearBtn = Act(I18n.T("set.clear"), () =>
         {
             StopWheelListen();
             config.PageJoy = -1; config.PageButton = -1; Save();
@@ -261,9 +336,7 @@ sealed class Settings : Form
         shift = 0; row = wRow + P(46);
 
         row += P(4);
-        Note("SimHub doit être lancé et reconnaître ton jeu : l'écran s'adapte automatiquement au jeu actif.\n"
-            + "Bouton volant : alterne en piste entre Tableau de bord, Carte & Spotter, et Stratégie.\n"
-            + "Un seul programme peut piloter l'écran USB : ferme tout autre logiciel de gestion d'écran (ex. TRCC) quand tu roules.");
+        Note(I18n.T("set.generalNote"));
     }
 
     void Moments()
@@ -277,7 +350,7 @@ sealed class Settings : Form
             if (on is not null) { on.Text = onLabel; on.BackColor = Field; on.ForeColor = Ink; }
             on = stop ? null : b;
             onLabel = stop ? "" : label;
-            if (!stop) { b.Text = "Arrêter"; b.BackColor = activeColor; b.ForeColor = ContrastInk(activeColor); }
+            if (!stop) { b.Text = I18n.T("set.stop"); b.BackColor = activeColor; b.ForeColor = ContrastInk(activeColor); }
             show.Demo = stop ? "" : demo;
             Scene(stop ? "iracing:duel" : demo);
         }
@@ -285,25 +358,25 @@ sealed class Settings : Form
         {
             int top = row;
             Check(title, now, set);
-            row = top - P(4); shift = P(610);
+            row = top - P(4); shift = P(620);
             Button b = null!;
-            b = Act("Voir", () => Toggle(b, "Voir", demo, Purple));
+            var lbl = I18n.T("set.view");
+            b = Act(lbl, () => Toggle(b, lbl, demo, Purple));
             b.Width = P(104); b.Height = P(30);
             shift = 0; row = top + P(36);
         }
 
-        Section("PROXIMITÉ & DÉPASSEMENT");
-        Check("Alerte proximité : Spotter & Radar sur iRacing, Vue 3D ou Radar 2D sur les autres jeux", v.Duel, x => v.Duel = x);
-        Check("La garder tout le temps en piste, même sans voiture proche", v.Always, x => v.Always = x);
-        Number("Distance de déclenchement (m)", 8, 50, 0, 1, v.DuelMeters, x => v.DuelMeters = (int)x);
+        Section(I18n.T("sec.proximity"));
+        Check(I18n.T("set.duel"), v.Duel, x => v.Duel = x);
+        Check(I18n.T("set.always"), v.Always, x => v.Always = x);
+        Number(I18n.T("set.duelMeters"), 8, 50, 0, 1, v.DuelMeters, x => v.DuelMeters = (int)x);
 
-        // Quick proximity visual test buttons
         (string Label, string Demo)[] duelTests =
         [
-            ("Spotter devant (iRacing)", "iracing:devant"),
-            ("Spotter côté (iRacing)", "iracing:duel"),
-            ("Radar 2D (ACC)", "acc:radar"),
-            ("Vue 3D (ACC)", "acc:duel"),
+            (I18n.T("set.testSpotFront"), "iracing:devant"),
+            (I18n.T("set.testSpotSide"), "iracing:duel"),
+            (I18n.T("set.testRadar2d"), "acc:radar"),
+            (I18n.T("set.test3d"), "acc:duel"),
         ];
         int btnRow = row + P(2);
         for (int i = 0; i < duelTests.Length; i++)
@@ -316,34 +389,35 @@ sealed class Settings : Form
         }
         shift = 0; row = btnRow + P(46);
 
-        Section("ALERTES & ÉVÉNEMENTS EN PISTE");
-        One("Départ sur la grille : régime optimal, embrayage et pédales", v.Launch, x => v.Launch = x, "iracing:depart");
-        One("Incidents & Slow-Down (iRacing / LMU)", v.Incident, x => v.Incident = x, "iracing:incident");
-        One("Drapeaux jaune / bleu en halo sur les bords de l'écran", v.Flags, x => v.Flags = x, "iracing:drapeau");
-        One("Flash ABS / Antipatinage autour des pédales", v.AidsFlash, x => v.AidsFlash = x, "acc:aides");
-        One("Stands : limiteur, ravitaillement, durée, carburant, pneus et freins", v.Pit, x => v.Pit = x, "acc:stands");
-        One("Tour bouclé, meilleur tour et arrivée", v.Lap, x => v.Lap = x, "iracing:tour");
-        One("Place gagnée ou perdue", v.Place, x => v.Place = x, "lmu:place");
-        One("Réglage changé au volant : TC, ABS, cartographie, freins", v.Setting, x => v.Setting = x, "acc:reglage");
-        One("Carburant bas", v.Fuel, x => v.Fuel = x, "evo:essence");
-        One("Hors course : départ arrêté (0-100, 0-200, 400 m) et chocs", v.Sprint, x => v.Sprint = x, "beamng:sprint");
+        Section(I18n.T("sec.alerts"));
+        One(I18n.T("set.vLaunch"), v.Launch, x => v.Launch = x, "iracing:depart");
+        One(I18n.T("set.vIncident"), v.Incident, x => v.Incident = x, "iracing:incident");
+        One(I18n.T("set.vFlags"), v.Flags, x => v.Flags = x, "iracing:drapeau");
+        One(I18n.T("set.vAids"), v.AidsFlash, x => v.AidsFlash = x, "acc:aides");
+        One(I18n.T("set.vPit"), v.Pit, x => v.Pit = x, "acc:stands");
+        One(I18n.T("set.vLap"), v.Lap, x => v.Lap = x, "iracing:tour");
+        One(I18n.T("set.vPlace"), v.Place, x => v.Place = x, "lmu:place");
+        One(I18n.T("set.vSetting"), v.Setting, x => v.Setting = x, "acc:reglage");
+        One(I18n.T("set.vFuel"), v.Fuel, x => v.Fuel = x, "evo:essence");
+        One(I18n.T("set.vSprint"), v.Sprint, x => v.Sprint = x, "beamng:sprint");
     }
 
     void Of(Screen s)
     {
-        Section("DISPOSITION & SEUILS");
+        Section(I18n.T("sec.layout"));
         int top = row;
-        string[] places = ["Colonne 1 (gauche)", "Colonne 2", "Colonne 3", "Colonne 4 (droite)"];
-        for (int i = 0; i < 4; i++) { int at = i; Combo(places[i], Game.Blocks, s.Blocks[i], v => s.Blocks[at] = v); }
-        Combo("Au centre", Game.Centers, s.Center, v => s.Center = v);
-        Combo("Barre de régime", Game.Bars, s.Bar, v => s.Bar = v);
-        Combo("Alerte proximité", Game.DuelStyles, s.DuelStyle, v => s.DuelStyle = v);
+        var blockChoices = Game.Localized(Game.Blocks);
+        string[] places = [I18n.T("set.col1"), I18n.T("set.col2"), I18n.T("set.col3"), I18n.T("set.col4")];
+        for (int i = 0; i < 4; i++) { int at = i; Combo(places[i], blockChoices, s.Blocks[i], v => s.Blocks[at] = v); }
+        Combo(I18n.T("set.center"), Game.Localized(Game.Centers), s.Center, v => s.Center = v);
+        Combo(I18n.T("set.rpmBar"), Game.Localized(Game.Bars), s.Bar, v => s.Bar = v);
+        Combo(I18n.T("set.duelStyle"), Game.Localized(Game.DuelStyles), s.DuelStyle, v => s.DuelStyle = v);
         int end = row;
 
         // Second column: accent colour + thresholds
         row = top; shift = P(430);
         var tint = Tint(s.Accent);
-        var color = Act("Couleur d'accent…", () => { });
+        var color = Act(I18n.T("set.accent"), () => { });
         color.BackColor = tint; color.ForeColor = ContrastInk(tint);
         color.FlatAppearance.MouseOverBackColor = tint;
         color.Click += (_, _) =>
@@ -355,19 +429,19 @@ sealed class Settings : Form
             color.FlatAppearance.MouseOverBackColor = d.Color;
             list.Invalidate(); Save();
         };
-        Number("Pneus froids sous (°C)", 0, 200, 0, 5, s.TyreCold, v => s.TyreCold = (int)v);
-        Number("Pneus chauds dès (°C)", 0, 200, 0, 5, s.TyreHot, v => s.TyreHot = (int)v);
-        Number("Pression mini (psi, 0 = sans)", 0, 60, 1, .1, s.PressureLow, v => s.PressureLow = v);
-        Number("Pression maxi (psi, 0 = sans)", 0, 60, 1, .1, s.PressureHigh, v => s.PressureHigh = v);
-        Number("Alerte carburant (tours)", 0, 20, 1, .5, s.FuelLaps, v => s.FuelLaps = v);
+        Number(I18n.T("set.tyreCold"), 0, 200, 0, 5, s.TyreCold, v => s.TyreCold = (int)v);
+        Number(I18n.T("set.tyreHot"), 0, 200, 0, 5, s.TyreHot, v => s.TyreHot = (int)v);
+        Number(I18n.T("set.pressLow"), 0, 60, 1, .1, s.PressureLow, v => s.PressureLow = v);
+        Number(I18n.T("set.pressHigh"), 0, 60, 1, .1, s.PressureHigh, v => s.PressureHigh = v);
+        Number(I18n.T("set.fuelLaps"), 0, 20, 1, .5, s.FuelLaps, v => s.FuelLaps = v);
         shift = 0;
         row = Math.Max(row, end) + P(4);
 
         // Visual test buttons (updates both live preview and Trofeo USB screen)
-        Section("TESTER LES VISUELS (APERÇU + ÉCRAN TROFEO)");
+        Section(I18n.T("sec.tests"));
         (string Label, string Demo)[] tests = Key == "beamng"
-            ? [("Tableau de bord", Key), ("Départ arrêté", Key + ":sprint"), ("Approche devant", Key + ":devant"), ("Approche derrière", Key + ":duel")]
-            : [("Tableau de bord + Carte", Key), ("Approche devant", Key + ":devant"), ("Approche côté", Key + ":duel"), ("Départ grille", Key + ":depart"), ("Stands", Key + ":stands"), (Key == "iracing" ? "Incident" : "Meilleur tour", Key == "iracing" ? Key + ":incident" : Key + ":tour")];
+            ? [(I18n.T("set.tDash"), Key), (I18n.T("set.tSprint"), Key + ":sprint"), (I18n.T("set.tFront"), Key + ":devant"), (I18n.T("set.tRear"), Key + ":duel")]
+            : [(I18n.T("set.tDashMap"), Key), (I18n.T("set.tFront"), Key + ":devant"), (I18n.T("set.tSide"), Key + ":duel"), (I18n.T("set.tGrid"), Key + ":depart"), (I18n.T("set.tPits"), Key + ":stands"), (Key == "iracing" ? I18n.T("set.tIncident") : I18n.T("set.tBestLap"), Key == "iracing" ? Key + ":incident" : Key + ":tour")];
 
         Button? activeBtn = null;
         string activeLabel = "";
@@ -388,7 +462,7 @@ sealed class Settings : Form
                 if (!stop)
                 {
                     var ac = Tint(s.Accent);
-                    b.Text = "Arrêter · " + label; b.BackColor = ac; b.ForeColor = ContrastInk(ac);
+                    b.Text = I18n.T("set.stop") + " · " + label; b.BackColor = ac; b.ForeColor = ContrastInk(ac);
                 }
                 show.Demo = stop ? "" : demo;
                 Scene(stop ? Key : demo);
@@ -398,17 +472,17 @@ sealed class Settings : Form
         shift = 0;
         int actRow = gridTop + P(((tests.Length + 2) / 3) * 42 + 12);
         row = actRow;
-        var resetBtn = Act("Remettre d'origine", () =>
+        var resetBtn = Act(I18n.T("set.reset"), () =>
         {
-            if (MessageBox.Show(this, "Remettre l'écran de ce jeu comme à l'origine ?", Text, MessageBoxButtons.OKCancel) != DialogResult.OK) return;
+            if (MessageBox.Show(this, I18n.T("set.resetAsk"), Text, MessageBoxButtons.OKCancel) != DialogResult.OK) return;
             config.Screens[Key] = Game.All.First(g => g.Key == Key).Default.Copy();
             Save(); Fill();
         });
         resetBtn.Width = P(202);
         row = actRow; shift = P(212);
-        var copyAll = Act("Copier vers les jeux circuit", () =>
+        var copyAll = Act(I18n.T("set.copyAll"), () =>
         {
-            if (MessageBox.Show(this, "Copier les 4 colonnes, le centre, la barre et le mode proximité de cet écran vers tous les jeux circuit (iRacing, ACC, AC, EVO, LMU, F1) ?", Text, MessageBoxButtons.OKCancel) != DialogResult.OK) return;
+            if (MessageBox.Show(this, I18n.T("set.copyAllAsk"), Text, MessageBoxButtons.OKCancel) != DialogResult.OK) return;
             foreach (var k in new[] { "iracing", "acc", "ac", "evo", "lmu", "f1" })
             {
                 if (k == Key || !config.Screens.TryGetValue(k, out var target)) continue;
@@ -418,7 +492,7 @@ sealed class Settings : Form
                 if (k != "iracing" || s.DuelStyle != "3d") target.DuelStyle = s.DuelStyle;
             }
             Save();
-            state.Text = "Disposition copiée vers tous les jeux circuit";
+            state.Text = I18n.T("set.copyDone");
         });
         copyAll.Width = P(240);
         shift = 0; row = actRow + P(46);
@@ -452,7 +526,6 @@ sealed class Settings : Form
         foreach (var (key, title) in all) c.Items.Add(new Choice(key, title));
         c.SelectedIndex = Math.Max(0, Array.FindIndex(all, a => a.Key == now));
         c.SelectedIndexChanged += (_, _) => { set(((Choice)c.SelectedItem).Key); Save(); };
-        // the wheel scrolls the page, it does not change a choice by accident
         c.MouseWheel += (_, e) => ((HandledMouseEventArgs)e).Handled = true;
         body.Controls.Add(c);
         row += P(38);

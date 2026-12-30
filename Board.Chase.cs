@@ -141,13 +141,13 @@ sealed partial class Board
         {
             Say(d.DuelTitle, 32, true, d.DuelMood == 0 ? Ink : m, 1880, 166, 1);
             if (big != "") { Say("m", 36, false, Dim, 1880, 296, 1); Say(big, 118, true, hot, 1838, 296, 1); }
-            else Say("À CÔTÉ", 70, true, Bad, 1880, 286, 1);
+            else Say(I18n.T("spot.beside"), 70, true, Bad, 1880, 286, 1);
         }
         else
         {
             Say(d.DuelTitle, 42, true, d.DuelMood == 0 ? Ink : m, 1856, 152, 1);
             if (big != "") { Say("m", 42, false, Dim, 1856, 304, 1); Say(big, 144, true, hot, 1806, 304, 1); }
-            else Say("À CÔTÉ", 86, true, Bad, 1856, 290, 1);
+            else Say(I18n.T("spot.beside"), 86, true, Bad, 1856, 290, 1);
         }
     }
 

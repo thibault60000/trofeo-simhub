@@ -113,20 +113,20 @@ sealed partial class Board
         Box(W / 2 - (float)(at * W / 2), 0, (float)(at * W), 14, inZone ? Good : at > .85 ? Bad : Warn);
 
         // Left: Grid info
-        Say("DÉPART GRILLE", 32, true, accent, 56, 86);
+        Say(I18n.T("launch.title"), 32, true, accent, 56, 86);
         if (t.Position > 0)
         {
             Say("P" + t.Position, 132, true, Ink, 56, 226);
-            if (t.Cars > 1) Say("sur " + t.Cars, 30, false, Dim, 58, 266);
+            if (t.Cars > 1) Say(I18n.T("launch.of") + t.Cars, 30, false, Dim, 58, 266);
         }
-        Pair("PISTE", Unit(t.Road, "0", "°"), Ink, 56, 356, 36);
-        Pair("CARBURANT", Unit(t.Fuel, "0.0", " " + t.FuelUnit), Ink, 56, 404, 34);
+        Pair(I18n.T("hud.track"), Unit(t.Road, "0", "°"), Ink, 56, 356, 36);
+        Pair(I18n.T("hud.fuel"), Unit(t.Fuel, "0.0", " " + t.FuelUnit), Ink, 56, 404, 34);
 
         // Center: Giant Gear + RPM target gauge
         var gear = t.Gear is "0" ? "N" : t.Gear is "-1" ? "R" : t.Gear;
         Say(gear, 240, true, inZone ? Good : Ink, 670, 268, .5f);
         Say(t.Rpm.ToString("0"), 118, true, inZone ? Good : Ink, 1080, 198, .5f);
-        Say("TR/MIN", 26, false, Dim, 1080, 236, .5f);
+        Say(I18n.T("launch.rpmUnit"), 26, false, Dim, 1080, 236, .5f);
 
         // Optimal launch RPM horizontal band (green sweet spot at 55..78% redline)
         const float gx = 800, gy = 278, gw = 560, gh = 40;
@@ -134,9 +134,9 @@ sealed partial class Board
         Box(gx + gw * .55f, gy, gw * .23f, gh, Color.FromArgb(30, 90, 56), 6);
         float fill = (float)Clamp(t.Rpm / t.RedLine) * gw;
         if (fill > 2) Box(gx, gy + 6, fill, gh - 12, inZone ? Good : t.Rpm > t.RedLine * .78 ? Bad : Warn, 6);
-        Say(inZone ? "RÉGIME OPTIMAL" : t.Rpm > t.RedLine * .78 ? "TROP HAUT" : "MONTE LE RÉGIME", 28, true, inZone ? Good : Dim, gx + gw / 2, 364, .5f);
+        Say(inZone ? I18n.T("launch.optimal") : t.Rpm > t.RedLine * .78 ? I18n.T("launch.tooHigh") : I18n.T("launch.revUp"), 28, true, inZone ? Good : Dim, gx + gw / 2, 364, .5f);
 
-        // Right: 3 tall pedal bars (Embrayage / Frein / Accélérateur)
+        // Right: 3 tall pedal bars (Clutch / Brake / Throttle)
         void PedalBar(string label, double val, Color c, float x)
         {
             Box(x, 76, 68, 286, Off, 10);
@@ -145,9 +145,9 @@ sealed partial class Board
             Say(label, 22, true, Dim, x + 34, 396, .5f);
             Say((val * 100).ToString("0") + "%", 22, true, Ink, x + 34, 62, .5f);
         }
-        PedalBar("EMBR.", t.Clutch, Cold, 1510);
-        PedalBar("FREIN", t.Brake, Bad, 1624);
-        PedalBar("ACCÉL", t.Throttle, Good, 1738);
+        PedalBar(I18n.T("launch.clutch"), t.Clutch, Cold, 1510);
+        PedalBar(I18n.T("launch.brake"), t.Brake, Bad, 1624);
+        PedalBar(I18n.T("launch.throttle"), t.Throttle, Good, 1738);
     }
 
     // opens from the middle
@@ -208,19 +208,19 @@ sealed partial class Board
     void Pits(Telemetry t, Director d, double now)
     {
         foreach (var x in new[] { 361f, 709, 1209, 1557 }) Box(x, 92, 2, 324, Line);
-        Title("STANDS", Cols[0]);
+        Title(I18n.T("pits.title"), Cols[0]);
         Box(Cols[0], 132, Col, 74, t.Limiter ? Cold : Card, 12);
-        Say(t.Limiter ? "LIMITEUR" : "SANS LIMITEUR", t.Limiter ? 46 : 34, true, t.Limiter ? Back : Warn, Cols[0] + Col / 2, t.Limiter ? 186 : 182, .5f);
+        Say(t.Limiter ? I18n.T("banner.limiter") : I18n.T("pits.noLimiter"), t.Limiter ? 42 : 32, true, t.Limiter ? Back : Warn, Cols[0] + Col / 2, t.Limiter ? 185 : 182, .5f);
         // Clear fuel-to-add callout box right in the pit view
         var add = t.ToFinish;
         bool needAdd = add is > 0;
         Box(Cols[0], 216, Col, 62, needAdd ? Color.FromArgb(52, 36, 12) : Card, 10);
-        Say("RAVITAILLEMENT", 17, true, Dim, Cols[0] + 12, 238);
+        Say(I18n.T("pits.refuel"), 17, true, Dim, Cols[0] + 12, 238);
         string refuel = add is null ? "–" : add <= 0 ? "OK" : $"+{Math.Ceiling(add.Value):0} {t.FuelUnit}";
         Say(refuel, 36, true, add is null ? Dim : needAdd ? Warn : Good, Cols[0] + Col - 12, 266, 1);
-        Pair("DURÉE", Seconds(Math.Max(0, now - d.PitSince)), Ink, Cols[0], 332, 48);
-        Pair("POSITION", t.Position > 0 ? "P" + t.Position : "–", Ink, Cols[0], 376, 36);
-        Pair("PISTE", Unit(t.Road, "0", "°"), Ink, Cols[0], 412, 34);
+        Pair(I18n.T("pits.duration"), Seconds(Math.Max(0, now - d.PitSince)), Ink, Cols[0], 332, 48);
+        Pair(I18n.T("hud.position"), t.Position > 0 ? "P" + t.Position : "–", Ink, Cols[0], 376, 36);
+        Pair(I18n.T("hud.track"), Unit(t.Road, "0", "°"), Ink, Cols[0], 412, 34);
         Fuel(t, Cols[1]);
         Middle(t);
         Tyres(t, Cols[2]);

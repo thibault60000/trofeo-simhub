@@ -4,6 +4,7 @@
   "StartSimHub": true,
   "AutoSwitchSimHub": true,
   "Mph": false,
+  "Language": "auto",
   "Light": 100,
   "NightDim": false,
   "PageJoy": -1,

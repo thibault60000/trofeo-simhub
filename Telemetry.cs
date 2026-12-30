@@ -161,7 +161,7 @@ sealed record Telemetry
             t.After = Next(d, "OpponentsBehindOnTrack");
             t.Near = [.. Around(d, "OpponentsAheadOnTrack", true, trackLen, t.Speed), .. Around(d, "OpponentsBehindOnTrack", false, trackLen, t.Speed)];
         }
-        t.Me ??= new(Str(d, "PlayerName") is { Length: > 0 } pn ? pn : "Toi", t.Position, null);
+        t.Me ??= new(Str(d, "PlayerName") is { Length: > 0 } pn ? pn : I18n.T("demo.me"), t.Position, null);
         t.SpotLeftCount = (int)V("SpotterCarLeft");
         t.SpotRightCount = (int)V("SpotterCarRight");
         t.SpotLeft = t.SpotLeftCount > 0;
@@ -311,7 +311,7 @@ sealed record Telemetry
         double Wave(double period, double phase = 0) => Math.Sin(s / period * Math.PI * 2 + phase);
         var t = new Telemetry
         {
-            Game = game, Car = road ? "ETK 800" : "Voiture de démo", Track = road ? "Italie" : "Circuit de démo",
+            Game = game, Car = road ? "ETK 800" : I18n.T("demo.car"), Track = road ? I18n.T("demo.italy") : I18n.T("demo.track"),
             TrackId = road ? "" : "demo", TrackLength = 2400, TrackPercent = (s % 68) / 68,
             Gear = gear.ToString(), Rpm = 4300 + cycle * 3900, MaxRpm = 8500, RedLine = 8000,
             Speed = 38 * gear + cycle * 38, Throttle = braking ? 0 : .7 + .3 * Wave(3), Brake = braking ? .8 : 0,
@@ -326,7 +326,7 @@ sealed record Telemetry
             Delta = .35 * Wave(18), Position = 4, Cars = 22, Lap = 7, TotalLaps = 24, Sector = 1 + (int)(lap / 31) % 3, Tc = 4, Abs = 3, Map = 2, Strength = 2431,
             BrakeBias = 54.5, TyreTemp = [84 + 3 * Wave(9), 88, 97, 109], TyrePressure = [26.4, 26.6, 25.7, 27.3], PressureUnit = "psi",
             TyreWear = [96, 95, 93, 91], Flag = s % 40 > 34 ? "Yellow" : "",
-            Me = new("Toi", 4, null, 2310), Ahead = new("M. Laurent", 3, 1.284 + .2 * Wave(15)), Behind = new("J. Carter", 5, .642),
+            Me = new(I18n.T("demo.me"), 4, null, 2310), Ahead = new("M. Laurent", 3, 1.284 + .2 * Wave(15)), Behind = new("J. Carter", 5, .642),
             Before = [new("M. Laurent", 3, 1.3 + .2 * Wave(15), 2650), new("P. Novak", 2, 3.8, 2904)], After = [new("J. Carter", 5, .6, 2188), new("A. Rossi", 6, 2.1, 2042)],
             Near = [new("demo-ahead", "M. Laurent", "GT3", true, 108, null, null, 1.9, 2650, false, (t.TrackPercent + .045) % 1)],
             Extra = new() { ["incidents"] = 4d, ["incidentMax"] = "17", ["tcCut"] = 2d, ["ve"] = .634, ["soc"] = .5 + .3 * Wave(11), ["regen"] = 120d,

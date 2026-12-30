@@ -24,19 +24,29 @@ sealed class Screen
 // an update of the game takes nothing else with it. "r" is SimHub's raw data
 sealed record Game(string Key, string Title, string[] Names, Screen Default, (string Key, string Js)[] Extras)
 {
+    public string DisplayTitle => Key switch
+    {
+        "rally" => I18n.T("game.rally"),
+        "autre" => I18n.T("game.other"),
+        _ => Title,
+    };
+
     public static readonly (string Key, string Title)[] Blocks =
     [
-        ("carte", "Carte (prochains virages)"), ("chrono", "Chronos"), ("course", "Position et écarts"), ("relatif", "Voitures proches"), ("pneus", "Pneus"),
-        ("freins", "Freins"), ("carburant", "Carburant"), ("electronique", "Électronique"), ("energie", "Énergie hybride"),
-        ("session", "Session et incidents"), ("meteo", "Piste et météo"), ("moteur", "Moteur"), ("trajet", "Trajet"),
-        ("force", "Force G"), ("voyants", "Voyants"),
+        ("carte", "block.carte"), ("chrono", "block.chrono"), ("course", "block.course"), ("relatif", "block.relatif"), ("pneus", "block.pneus"),
+        ("freins", "block.freins"), ("carburant", "block.carburant"), ("electronique", "block.electronique"), ("energie", "block.energie"),
+        ("session", "block.session"), ("meteo", "block.meteo"), ("moteur", "block.moteur"), ("trajet", "block.trajet"),
+        ("force", "block.force"), ("voyants", "block.voyants"),
     ];
     public static readonly (string Key, string Title)[] Centers =
-        [("rapport", "Rapport en grand"), ("vitesse", "Vitesse en grand"), ("compteur", "Compte-tours rond")];
+        [("rapport", "center.rapport"), ("vitesse", "center.vitesse"), ("compteur", "center.compteur")];
     public static readonly (string Key, string Title)[] Bars =
-        [("leds", "De gauche à droite"), ("centre", "Des bords vers le centre"), ("points", "Points"), ("aucune", "Aucune")];
+        [("leds", "bar.leds"), ("centre", "bar.centre"), ("points", "bar.points"), ("aucune", "bar.aucune")];
     public static readonly (string Key, string Title)[] DuelStyles =
-        [("spotter", "Spotter & Radar ±20 m"), ("3d", "Vue 3D"), ("aucune", "Désactivée (halos bords seuls)")];
+        [("spotter", "duel.spotter"), ("3d", "duel.3d"), ("aucune", "duel.aucune")];
+
+    public static (string Key, string Title)[] Localized((string Key, string Title)[] list) =>
+        list.Select(x => (x.Key, I18n.T(x.Title))).ToArray();
 
     static (string, string)[] Kunos(string g, string p) =>
     [

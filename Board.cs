@@ -15,7 +15,7 @@ sealed partial class Board : IDisposable
     static readonly Color Back = Color.FromArgb(7, 9, 12), Line = Color.FromArgb(34, 39, 47), Off = Color.FromArgb(22, 26, 32), Card = Color.FromArgb(17, 21, 27),
         Dim = Color.FromArgb(128, 138, 152), Ink = Color.FromArgb(240, 244, 248), Good = Color.FromArgb(48, 214, 120), Warn = Color.FromArgb(255, 184, 40),
         Bad = Color.FromArgb(255, 66, 66), Cold = Color.FromArgb(80, 170, 255), Best = Color.FromArgb(186, 120, 255);
-    static readonly CultureInfo Fr = CultureInfo.GetCultureInfo("fr-FR"), Inv = CultureInfo.InvariantCulture;
+    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     readonly Dictionary<(float, bool), Font> fonts = [];
     readonly SolidBrush brush = new(Color.Black);
@@ -36,7 +36,7 @@ sealed partial class Board : IDisposable
     // blinks whatever the data: to be drawn again without a new reading
     public static bool Alive(Telemetry t) => t.Rpm >= t.RedLine * .985 || t.Flag is "Yellow" or "Blue" or "Orange" || t.AbsOn || t.TcOn;
 
-    static readonly string[] PageNames = ["PAGE 1 · TABLEAU DE BORD", "PAGE 2 · CARTE & SPOTTER", "PAGE 3 · STRATÉGIE"];
+    static string PageName(int i) => I18n.T(i switch { 1 => "page.2", 2 => "page.3", _ => "page.1" });
 
     public void Draw(Bitmap to, Telemetry? t, string status, double now, Screen screen, Config c, Director? dir = null, int page = 0, double pageChangedAt = -10)
     {
@@ -73,7 +73,7 @@ sealed partial class Board : IDisposable
                 using var p = new Pen(accent, 2f);
                 using var rr = RoundedRect(W / 2 - 210, H - 56, 420, 44, 10);
                 g.DrawPath(p, rr);
-                Say(PageNames[page], 22, true, Ink, W / 2, H - 27, .5f);
+                Say(PageName(page), 22, true, Ink, W / 2, H - 27, .5f);
             }
         }
         int effectiveLight = c.Light;
@@ -85,7 +85,7 @@ sealed partial class Board : IDisposable
     {
         var d = DateTime.Now;
         Say(d.ToString("HH:mm"), 200, true, Ink, W / 2, 268, .5f);
-        Say(d.ToString("dddd d MMMM", Fr), 40, false, Dim, W / 2, 328, .5f);
+        Say(d.ToString("dddd d MMMM", I18n.Culture), 40, false, Dim, W / 2, 328, .5f);
         Say(status, 28, false, Dim, W / 2, 396, .5f);
     }
 
@@ -195,14 +195,14 @@ sealed partial class Board : IDisposable
 
     void Banner(Telemetry t)
     {
-        var (text, back, ink) = t.Limiter ? ("LIMITEUR", Cold, Back) : t.Flag switch
+        var (text, back, ink) = t.Limiter ? (I18n.T("banner.limiter"), Cold, Back) : t.Flag switch
         {
-            "Yellow" => ("DRAPEAU JAUNE", Warn, Back),
-            "Blue" => ("DRAPEAU BLEU", Color.FromArgb(40, 110, 255), Ink),
-            "Black" => ("DRAPEAU NOIR", Ink, Back),
-            "Orange" => ("RÉPARATIONS", Color.FromArgb(255, 120, 20), Back),
-            "Checkered" => ("ARRIVÉE", Ink, Back),
-            "White" => ("DERNIER TOUR", Ink, Back),
+            "Yellow" => (I18n.T("banner.yellow"), Warn, Back),
+            "Blue" => (I18n.T("banner.blue"), Color.FromArgb(40, 110, 255), Ink),
+            "Black" => (I18n.T("banner.black"), Ink, Back),
+            "Orange" => (I18n.T("banner.orange"), Color.FromArgb(255, 120, 20), Back),
+            "Checkered" => (I18n.T("banner.checkered"), Ink, Back),
+            "White" => (I18n.T("banner.white"), Ink, Back),
             _ => ("", Back, Back),
         };
         if (text == "") return;
@@ -215,26 +215,26 @@ sealed partial class Board : IDisposable
 
     void Laps(Telemetry t, float x)
     {
-        Title("ÉCART AU MEILLEUR", x);
+        Title(I18n.T("hud.delta"), x);
         if (t.Position > 0 && !look.Blocks.Contains("course") && !look.Blocks.Contains("relatif")) Say("P" + t.Position, 34, true, Ink, x + Col, 118, 1);
         var d = t.Delta;
         bool no = d is null || t.Best == TimeSpan.Zero || Math.Abs(d.Value) >= 100;
         Say(no ? "–" : d!.Value.ToString("+0.00;-0.00;0.00", Inv), 92, true, no ? Dim : d <= 0 ? Good : Bad, x, 200);
-        Pair("TOUR", Clock(t.Current, 1), t.Invalid ? Bad : Ink, x, 270, 50);
-        Pair("DERNIER", Clock(t.Last, 3), t.Last > TimeSpan.Zero && t.Last <= t.Best ? Best : Ink, x, 338, 44);
-        Pair("MEILLEUR", Clock(t.Best, 3), Best, x, 404, 44);
+        Pair(I18n.T("hud.lap"), Clock(t.Current, 1), t.Invalid ? Bad : Ink, x, 270, 50);
+        Pair(I18n.T("hud.last"), Clock(t.Last, 3), t.Last > TimeSpan.Zero && t.Last <= t.Best ? Best : Ink, x, 338, 44);
+        Pair(I18n.T("hud.best"), Clock(t.Best, 3), Best, x, 404, 44);
     }
 
     void Race(Telemetry t, float x)
     {
-        Title("POSITION", x);
+        Title(I18n.T("hud.position"), x);
         float w = Say(t.Position > 0 ? t.Position.ToString() : "–", 92, true, Ink, x, 200);
         if (t.Cars > 1 && t.Position > 0) Say($"/{t.Cars}", 40, false, Dim, x + w + 8, 200);
         bool timed = Timed(t);
-        Say(timed ? "RESTE" : "TOUR", 22, false, Dim, x + Col, 116, 1);
+        Say(timed ? I18n.T("hud.left") : I18n.T("hud.lap"), 22, false, Dim, x + Col, 116, 1);
         Say(timed ? Left(t.TimeLeft) : t.TotalLaps > 0 ? $"{t.Lap}/{t.TotalLaps}" : t.Lap.ToString(), 40, true, Ink, x + Col, 162, 1);
-        Gap("DEVANT", t.Ahead, x, 262);
-        Gap("DERRIÈRE", t.Behind, x, 362);
+        Gap(I18n.T("hud.ahead"), t.Ahead, x, 262);
+        Gap(I18n.T("hud.behind"), t.Behind, x, 362);
     }
 
     static bool Timed(Telemetry t) => t.TotalLaps <= 0 && t.TimeLeft > TimeSpan.Zero && t.TimeLeft < TimeSpan.FromDays(1);
@@ -251,7 +251,7 @@ sealed partial class Board : IDisposable
 
     void Near(Telemetry t, float x)
     {
-        Title("VOITURES PROCHES", x);
+        Title(I18n.T("hud.relative"), x);
         Rival?[] rows = [t.Before.ElementAtOrDefault(1), t.Before.ElementAtOrDefault(0), t.Me, t.After.ElementAtOrDefault(0), t.After.ElementAtOrDefault(1)];
         for (int i = 0; i < 5; i++)
         {
@@ -263,7 +263,7 @@ sealed partial class Board : IDisposable
             bool rated = r.Rating > 0;
             Say(Fit(r.Name, 26, 180), 26, i == 2, c, x + 42, y + (rated ? 27 : 37));
             if (rated) Say((r.Rating / 1000).ToString("0.0", Inv) + "k", 18, false, Dim, x + 42, y + 48);
-            if (r.Pit) Say("STAND", 22, false, Dim, x + Col, y + 37, 1);
+            if (r.Pit) Say(I18n.T("hud.pit"), 22, false, Dim, x + Col, y + 37, 1);
             else if (r.Gap is { } s) Say(Seconds(s), 34, true, s < 1 ? Warn : Ink, x + Col, y + 39, 1);
         }
     }
@@ -271,7 +271,7 @@ sealed partial class Board : IDisposable
     void Tyres(Telemetry t, float x)
     {
         bool bar = t.PressureUnit.Contains("bar"), psi = t.PressureUnit.Contains("psi");
-        Title("PNEUS", x);
+        Title(I18n.T("hud.tyres"), x);
         Say("°C" + (t.TyrePressure.Any(p => p > 0) && t.PressureUnit != "" ? " · " + t.PressureUnit : ""), 22, false, Dim, x + Col, 116, 1);
         bool wear = t.TyreWear.Any(v => v is > 1 and <= 100);
         for (int i = 0; i < 4; i++)
@@ -293,7 +293,7 @@ sealed partial class Board : IDisposable
 
     void Brakes(Telemetry t, float x)
     {
-        Title("FREINS", x);
+        Title(I18n.T("hud.brakes"), x);
         Say("°C", 22, false, Dim, x + Col, 116, 1);
         for (int i = 0; i < 4; i++)
         {
@@ -311,27 +311,27 @@ sealed partial class Board : IDisposable
     void Fuel(Telemetry t, float x)
     {
         bool low = Low(t);
-        Title("CARBURANT", x);
+        Title(I18n.T("hud.fuel"), x);
         float w = Say(Unit(t.Fuel, "0.0", ""), 92, true, low ? Bad : Ink, x, 200);
         if (t.Fuel is not null) Say(t.FuelUnit, 34, false, Dim, x + w + 10, 200);
         Bar(x, 220, Col, 12, (t.FuelPercent ?? 0) / 100, low ? Bad : Dim);
-        Pair("AUTONOMIE", t.FuelLaps is { } l ? l.ToString("0.0", Inv) + " t" : "–", low ? Bad : Ink, x, 290, 44);
-        Pair("PAR TOUR", Unit(t.FuelPerLap, "0.00", ""), Ink, x, 348, 44);
+        Pair(I18n.T("hud.range"), t.FuelLaps is { } l ? l.ToString("0.0", Inv) + " " + I18n.T("hud.lapUnit") : "–", low ? Bad : Ink, x, 290, 44);
+        Pair(I18n.T("hud.perLap"), Unit(t.FuelPerLap, "0.00", ""), Ink, x, 348, 44);
         var add = t.ToFinish;
-        Pair("POUR FINIR", add is null ? "–" : add <= 0 ? "OK" : "+" + Math.Ceiling(add.Value).ToString("0"), add is null ? Dim : add <= 0 ? Good : Warn, x, 406, 44);
+        Pair(I18n.T("hud.toFinish"), add is null ? "–" : add <= 0 ? "OK" : "+" + Math.Ceiling(add.Value).ToString("0"), add is null ? Dim : add <= 0 ? Good : Warn, x, 406, 44);
     }
 
     bool Low(Telemetry t) => t.FuelLaps is { } l ? l < look.FuelLaps : t.FuelPercent is < 10;
 
     void Aids(Telemetry t, float x)
     {
-        Title("ÉLECTRONIQUE", x);
+        Title(I18n.T("hud.electronics"), x);
         Cell("TC", Level(t.Tc, t.TcOn), t.TcOn, x, 0, 0);
-        Cell("COUPURE TC", t.X("tcCut") is > 0 and var c ? c.ToString("0") : "–", false, x, 1, 0);
+        Cell(I18n.T("hud.tcCut"), t.X("tcCut") is > 0 and var c ? c.ToString("0") : "–", false, x, 1, 0);
         Cell("ABS", Level(t.Abs, t.AbsOn), t.AbsOn, x, 0, 1);
-        Cell("CARTO", t.Map > 0 ? t.Map.ToString() : "–", false, x, 1, 1);
-        Cell("FREINS AV", Unit(t.BrakeBias, "0.0", ""), false, x, 0, 2);
-        Cell("EAU", Unit(t.Water, "0", "°"), false, x, 1, 2, Heat(t.Water, 105, 115));
+        Cell(I18n.T("hud.map"), t.Map > 0 ? t.Map.ToString() : "–", false, x, 1, 1);
+        Cell(I18n.T("hud.brakeBias"), Unit(t.BrakeBias, "0.0", ""), false, x, 0, 2);
+        Cell(I18n.T("hud.water"), Unit(t.Water, "0", "°"), false, x, 1, 2, Heat(t.Water, 105, 115));
     }
 
     static string Level(int v, bool on) => v > 0 ? v.ToString() : on ? "ON" : "–";
@@ -349,7 +349,7 @@ sealed partial class Board : IDisposable
         // some cars have no energy limit: their fuel takes the place
         double? ve = Share(t.X("ve")), soc = Share(t.X("soc"));
         bool low = Low(t);
-        Title(ve is null ? "CARBURANT" : "ÉNERGIE VIRTUELLE", x);
+        Title(ve is null ? I18n.T("hud.fuel") : I18n.T("hud.virtualEnergy"), x);
         if (ve is { } v)
         {
             float w = Say((v * 100).ToString("0"), 92, true, v < .1 ? Bad : Ink, x, 200);
@@ -362,10 +362,10 @@ sealed partial class Board : IDisposable
             if (t.Fuel is not null) Say(t.FuelUnit, 34, false, Dim, x + w + 10, 200);
             Bar(x, 220, Col, 12, (t.FuelPercent ?? 0) / 100, low ? Bad : Dim);
         }
-        Pair("BATTERIE", soc is { } s ? (s * 100).ToString("0") + " %" : "–", soc is null ? Dim : Ink, x, 284, 40);
+        Pair(I18n.T("hud.battery"), soc is { } s ? (s * 100).ToString("0") + " %" : "–", soc is null ? Dim : Ink, x, 284, 40);
         Bar(x, 298, Col, 10, soc ?? 0, Good);
-        Pair(ve is null ? "PAR TOUR" : "CARBURANT", ve is null ? Unit(t.FuelPerLap, "0.00", "") : Unit(t.Fuel, "0.0", " " + t.FuelUnit), Ink, x, 356, 40);
-        Pair("AUTONOMIE", t.FuelLaps is { } l ? l.ToString("0.0", Inv) + " t" : "–", low ? Bad : Ink, x, 408, 40);
+        Pair(ve is null ? I18n.T("hud.perLap") : I18n.T("hud.fuel"), ve is null ? Unit(t.FuelPerLap, "0.00", "") : Unit(t.Fuel, "0.0", " " + t.FuelUnit), Ink, x, 356, 40);
+        Pair(I18n.T("hud.range"), t.FuelLaps is { } l ? l.ToString("0.0", Inv) + " " + I18n.T("hud.lapUnit") : "–", low ? Bad : Ink, x, 408, 40);
     }
 
     // a share is said from 0 to 1, or from 0 to 100
@@ -373,52 +373,51 @@ sealed partial class Board : IDisposable
 
     void Session(Telemetry t, float x)
     {
-        Title("INCIDENTS", x);
+        Title(I18n.T("hud.incidents"), x);
         var n = t.X("incidents") ?? 0;
         double max = double.TryParse(t.Word("incidentMax"), NumberStyles.Any, Inv, out var m) ? m : 0;
         float w = Say(n.ToString("0") + "x", 92, true, max > 0 && n >= max * .75 ? Bad : n > 0 ? Warn : Ink, x, 200);
         if (max > 0) Say("/" + max.ToString("0"), 40, false, Dim, x + w + 8, 200);
         bool timed = Timed(t);
-        Pair(timed ? "RESTE" : "TOUR", timed ? Left(t.TimeLeft) : t.TotalLaps > 0 ? $"{t.Lap}/{t.TotalLaps}" : t.Lap.ToString(), Ink, x, 262, 44);
+        Pair(timed ? I18n.T("hud.left") : I18n.T("hud.lap"), timed ? Left(t.TimeLeft) : t.TotalLaps > 0 ? $"{t.Lap}/{t.TotalLaps}" : t.Lap.ToString(), Ink, x, 262, 44);
         Pair("SOF", t.Strength is { } s ? s.ToString("0") : "–", Ink, x, 312, 40);
-        Pair("PISTE", Unit(t.Road, "0", "°"), Ink, x, 360, 40);
-        Pair("FREINS AV", Unit(t.BrakeBias, "0.0", ""), Ink, x, 408, 40);
+        Pair(I18n.T("hud.track"), Unit(t.Road, "0", "°"), Ink, x, 360, 40);
+        Pair(I18n.T("hud.brakeBias"), Unit(t.BrakeBias, "0.0", ""), Ink, x, 408, 40);
     }
-
-    static readonly string[] Rain = ["Sec", "Bruine", "Faible", "Moyenne", "Forte", "Orage"], Grip = ["Verte", "Rapide", "Optimale", "Grasse", "Humide", "Mouillée", "Inondée"];
 
     static string Among(string[] words, string? v) => v is null ? "–" : int.TryParse(v, out var i) && i >= 0 && i < words.Length ? words[i] : "–";
 
     void Weather(Telemetry t, float x)
     {
-        Title("PISTE ET MÉTÉO", x);
-        Pair("PISTE", Unit(t.Road, "0", "°"), Ink, x, 170, 50);
-        Pair("AIR", Unit(t.Air, "0", "°"), Ink, x, 222, 44);
-        Pair("ADHÉRENCE", Among(Grip, t.Word("grip")), Ink, x, 270, 34);
-        var labels = new[] { ("PLUIE", "rain"), ("DANS 10 MIN", "rain10"), ("DANS 30 MIN", "rain30") };
+        Title(I18n.T("hud.weather"), x);
+        Pair(I18n.T("hud.track"), Unit(t.Road, "0", "°"), Ink, x, 170, 50);
+        Pair(I18n.T("hud.air"), Unit(t.Air, "0", "°"), Ink, x, 222, 44);
+        Pair(I18n.T("hud.grip"), Among(I18n.GripWords, t.Word("grip")), Ink, x, 270, 34);
+        var labels = new[] { (I18n.T("hud.rain"), "rain"), (I18n.T("hud.rain10"), "rain10"), (I18n.T("hud.rain30"), "rain30") };
+        var rainWords = I18n.RainWords;
         for (int i = 0; i < 3; i++)
         {
             var v = t.Word(labels[i].Item2);
-            Pair(labels[i].Item1, Among(Rain, v), v is null or "0" ? Dim : Cold, x, 318 + i * 45, 34);
+            Pair(labels[i].Item1, Among(rainWords, v), v is null or "0" ? Dim : Cold, x, 318 + i * 45, 34);
         }
     }
 
     void Engine(Telemetry t, float x)
     {
-        Title("MOTEUR", x);
-        Pair("EAU", Unit(t.Water, "0", "°"), Heat(t.Water, 105, 115), x, 184, 60);
-        Pair("HUILE", Unit(t.Oil, "0", "°"), Heat(t.Oil, 125, 140), x, 256, 60);
+        Title(I18n.T("hud.engine"), x);
+        Pair(I18n.T("hud.water"), Unit(t.Water, "0", "°"), Heat(t.Water, 105, 115), x, 184, 60);
+        Pair(I18n.T("hud.oil"), Unit(t.Oil, "0", "°"), Heat(t.Oil, 125, 140), x, 256, 60);
         Pair("TURBO", Unit(t.Turbo, "0.0", " bar"), Ink, x, 328, 60);
-        Pair("RÉGIME", t.Rpm.ToString("0"), Ink, x, 400, 60);
+        Pair(I18n.T("hud.rpm"), t.Rpm.ToString("0"), Ink, x, 400, 60);
     }
 
     void Road(Telemetry t, float x)
     {
         double k = mph ? 1.609344 : 1;
-        Title("TRAJET", x);
+        Title(I18n.T("hud.trip"), x);
         float w = Say(Unit(t.Distance / 1000 / k, "0.0", ""), 92, true, Ink, x, 200);
         Say(mph ? "mi" : "km", 30, false, Dim, x + w + 12, 200);
-        Say("VITESSE MAX", 22, false, Dim, x, 272);
+        Say(I18n.T("hud.topSpeed"), 22, false, Dim, x, 272);
         w = Say(Unit(t.TopSpeed / k, "0", ""), 92, true, Ink, x, 356);
         Say(mph ? "mph" : "km/h", 30, false, Dim, x + w + 12, 356);
     }
@@ -427,7 +426,7 @@ sealed partial class Board : IDisposable
     {
         float cx = x + Col / 2, cy = 274;
         const float r = 134;
-        Title("FORCE G", x);
+        Title(I18n.T("hud.gforce"), x);
         using var pen = new Pen(Line, 3);
         foreach (var k in new[] { 1f, .5f }) g.DrawEllipse(pen, cx - r * k, cy - r * k, 2 * r * k, 2 * r * k);
         g.DrawLine(pen, cx - r, cy, cx + r, cy);
@@ -444,11 +443,11 @@ sealed partial class Board : IDisposable
         int bits = (int)(t.X("lights") ?? 0);
         bool On(string k, int bit) => t.X(k) > 0 || (bits & bit) != 0;
         bool low = Low(t);
-        Title("VOYANTS", x);
+        Title(I18n.T("hud.lights"), x);
         (string, bool, Color)[] all =
         [
             ("", t.Left || On("l_left", 32), Good), ("", t.Right || On("l_right", 64), Good),
-            ("PHARES", On("l_beam", 2), Cold), ("FREIN", t.Handbrake || On("l_brake", 4), Bad),
+            (I18n.T("hud.beams"), On("l_beam", 2), Cold), (I18n.T("hud.handbrake"), t.Handbrake || On("l_brake", 4), Bad),
             ("ABS", t.AbsOn || On("l_abs", 1024), Warn), ("TC", t.TcOn || On("l_tc", 16), Warn),
         ];
         for (int i = 0; i < 6; i++)
@@ -463,7 +462,7 @@ sealed partial class Board : IDisposable
             }
             else Say(s, 28, true, on ? Back : Dim, bx + 75, by + 36, .5f);
         }
-        Pair("CARBURANT", t.FuelPercent is { } p ? p.ToString("0") + " %" : Unit(t.Fuel, "0.0", " " + t.FuelUnit), low ? Bad : Ink, x, 374, 50);
+        Pair(I18n.T("hud.fuel"), t.FuelPercent is { } p ? p.ToString("0") + " %" : Unit(t.Fuel, "0.0", " " + t.FuelUnit), low ? Bad : Ink, x, 374, 50);
         Bar(x, 394, Col, 14, (t.FuelPercent ?? 0) / 100, low ? Bad : Dim);
     }
 

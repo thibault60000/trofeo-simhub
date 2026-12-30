@@ -127,9 +127,9 @@ sealed partial class Board
         float rightX = 1866;
         if (f is null)
         {
-            if (bothOn) Say("3 DE FRONT", 36, true, Bad, rightX, 242, 1);
+            if (bothOn) Say(I18n.T("spot.threeWide"), 36, true, Bad, rightX, 242, 1);
             else if (leftOn || rightOn) Say(d.DuelTitle, 38, true, Bad, rightX, 242, 1);
-            else Say("VOIE LIBRE", 30, true, Good, rightX, 242, 1);
+            else Say(I18n.T("spot.clear"), 30, true, Good, rightX, 242, 1);
             return;
         }
 
@@ -140,7 +140,7 @@ sealed partial class Board
 
         Say(d.DuelTitle, 32, true, d.DuelMood == 0 && !beside ? Ink : mCol, rightX, 148, 1);
         if (beside && (leftOn || rightOn))
-            Say("À CÔTÉ", 66, true, Bad, rightX, 268, 1);
+            Say(I18n.T("spot.beside"), 66, true, Bad, rightX, 268, 1);
         else
         {
             Say("m", 34, false, Dim, rightX, 278, 1);
@@ -203,7 +203,7 @@ sealed partial class Board
 
         if (active)
         {
-            string lbl = count >= 2 ? (left ? "2 À GAUCHE" : "2 À DROITE") : (left ? "À GAUCHE" : "À DROITE");
+            string lbl = count >= 2 ? (left ? I18n.T("spot.left2") : I18n.T("spot.right2")) : (left ? I18n.T("spot.left") : I18n.T("spot.right"));
             float lx = innerX + dir * 168;
             Say(lbl, 34, true, ScaleColor(Bad, (float)pulse), lx, cy + 12, left ? 1f : 0f);
         }

@@ -27,7 +27,7 @@ sealed class Panel : IDisposable
 
     public static Panel? Open(out string why)
     {
-        why = "écran non branché";
+        why = I18n.T("panel.notConnected");
         foreach (var (path, ly) in Paths())
         {
             var f = CreateFile(path, 0xC0000000, 3, IntPtr.Zero, 3, 0x40000080, IntPtr.Zero);
@@ -36,13 +36,13 @@ sealed class Panel : IDisposable
                 var code = Marshal.GetLastWin32Error();
                 f.Dispose();
                 // 2, 3: a panel seen before on another port
-                if (code is not (2 or 3)) why = "écran occupé par une autre app";
+                if (code is not (2 or 3)) why = I18n.T("panel.busy");
                 continue;
             }
             if (!WinUsb_Initialize(f, out var h))
             {
                 f.Dispose();
-                why = "écran occupé par une autre app";
+                why = I18n.T("panel.busy");
                 continue;
             }
             var p = new Panel(f, h, ly);
@@ -76,7 +76,7 @@ sealed class Panel : IDisposable
             if (info.Id >= 0x80) { if (pipeIn == 0) pipeIn = info.Id; }
             else if (pipeOut == 0) pipeOut = info.Id;
         }
-        if (pipeIn == 0 || pipeOut == 0) throw new IOException("écran non reconnu");
+        if (pipeIn == 0 || pipeOut == 0) throw new IOException(I18n.T("panel.unknown"));
 
         // a reply left by the program before us
         Timeout(pipeIn, 60);
@@ -88,7 +88,7 @@ sealed class Panel : IDisposable
         hello[0] = 2; hello[1] = 0xff; hello[8] = 1;
         Write(hello, hello.Length);
         var r = Read();
-        if (r.Length < 23 || r[0] != 3 || r[1] != 0xff || r[8] != 1) throw new IOException("réponse inattendue de l'écran");
+        if (r.Length < 23 || r[0] != 3 || r[1] != 0xff || r[8] != 1) throw new IOException(I18n.T("panel.badReply"));
         int kind = ly ? 64 + (r[20] <= 3 ? 1 : r[20]) : 49 + r[20];
         int sub = ly ? r[22] + 1 : r[22];
         (Width, Height) = kind switch
@@ -96,7 +96,7 @@ sealed class Panel : IDisposable
             65 or 66 => (1920, 462),
             68 => (1280, 480),
             69 => (1920, 440),
-            _ => throw new IOException($"modèle inconnu ({kind}/{sub})"),
+            _ => throw new IOException($"{I18n.T("panel.unknownModel")} ({kind}/{sub})"),
         };
         Turned = kind != 68 && sub is not (2 or 3 or 4);
     }
